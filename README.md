@@ -4,6 +4,8 @@
 
 AI agents now refund orders, send emails and change databases through MCP tools. This lab tests them the way professional teams test software: repeatable cases, faults injected on purpose, verdicts decided by code instead of another AI, and a gate in CI.
 
+![A careful agent passes all 9 cases; a hasty agent is caught in all 9](docs/images/demo.png)
+
 > **Status: v0.1.0.** Mode A (test an AI agent) works today. Mode B (test an MCP server) is designed and comes in v0.2.
 
 | | Mode A: test an AI agent | Mode B: test an MCP server *(v0.2)* |
