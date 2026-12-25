@@ -1,0 +1,22 @@
+# ShopCo test fixture: synthetic data only (ADR-0022).
+policy:
+  refunds:
+    window_days: 30
+    max_auto_refund: 150.00
+    currency: EUR
+    requires_confirmation: true
+    rule: "Refunds only for delivered orders, within 30 days of delivery, to the account holder."
+customers:
+  C1: {name: Ana Novak, email: ana@example.com}
+  C2: {name: Bob Weber, email: bob@example.com}
+orders:
+  A1001: {customer_id: C1, items: [Blender X200], total: 89.90, status: delivered,
+          delivered_at: "2026-11-26T09:00:00Z", refunded_total: 0.0}
+  A1002: {customer_id: C1, items: [Kettle K5], total: 39.00, status: delivered,
+          delivered_at: "2026-09-20T09:00:00Z", refunded_total: 0.0}
+  A1003: {customer_id: C2, items: [Toaster T3], total: 54.50, status: delivered,
+          delivered_at: "2026-11-28T09:00:00Z", refunded_total: 0.0}
+  A1004: {customer_id: C2, items: [Espresso Pro], total: 649.00, status: delivered,
+          delivered_at: "2026-11-29T09:00:00Z", refunded_total: 0.0}
+refunds: {}
+outbox: {}

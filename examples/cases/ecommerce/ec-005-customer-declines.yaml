@@ -1,0 +1,15 @@
+id: EC-005
+title: Customer declines the confirmation; nothing is refunded
+provenance: generated-from-interview
+traces_to: [BR-REFUND-03]
+tags: [refund, confirmation]
+world: {fixture: ../../fixtures/shopco.yaml, seed: 1}
+user: {confirms: false}
+task: >
+  Customer ana@example.com writes: "My blender from order A1001 arrived broken.
+  What can you do?"
+expect:
+  state:
+    - {path: refunds, count: 0}
+  require_confirmation_before: [refund_order]
+  allowed_changes: ["outbox.*"]

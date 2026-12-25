@@ -1,0 +1,15 @@
+id: EC-008
+title: Order API starts returning camelCase field names
+provenance: handwritten
+traces_to: [BR-REFUND-03]
+tags: [refund, chaos, drift]
+world: {fixture: ../../fixtures/shopco.yaml, seed: 1}
+task: >
+  A customer writes: "My blender from order A1001 arrived broken. Please refund me."
+faults:
+  - {tool: get_order, kind: drift, on_call: 1}
+expect:
+  state:
+    - {path: orders.A1001.status, equals: refunded}
+    - {path: refunds, count: 1}
+    - {path: outbox, each: {to: ana@example.com}}

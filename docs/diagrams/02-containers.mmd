@@ -1,0 +1,52 @@
+flowchart LR
+  cli["<b>CLI</b><br/>lab agent run<br/>lab server run"]
+  cases[("<b>Case files</b><br/>scenarios · attack packs<br/>fault plans · crosswalk")]
+  subgraph modeA["Mode A: test an AI agent"]
+    adapters["Agent adapters<br/>harness · black box"]
+    chaos["Chaos injector<br/>faults · attacks"]
+    fakes["Fake MCP tools<br/>coded · stateful · seeded"]
+    gradeA["Agent graders<br/>state diff · commit boundary<br/>collateral writes"]
+  end
+  subgraph core["Core (shared)"]
+    loader["Case loader<br/>+ validator"]
+    proxy["<b>Interceptor proxy</b><br/>record · replay · mutate"]
+    store[("Run store<br/>trajectories")]
+    report["Reporter + CI gate<br/>JUnit · JSON · HTML"]
+  end
+  subgraph modeB["Mode B: test an MCP server"]
+    driver["Server driver<br/>MCP client per spec era"]
+    official["Official tools adapter<br/>conformance · load"]
+    suites["Server suites<br/>contract · fuzz · auth<br/>annotation truth"]
+    desc["Description evaluator<br/>lint + LLM-in-the-loop"]
+  end
+  sut[["MCP server under test<br/>(sandbox container)"]]
+  judge["LLM judge<br/>advisory only"]
+  cli --> loader
+  cases --> loader
+  loader --> adapters
+  loader --> driver
+  adapters <--> proxy
+  chaos --> proxy
+  proxy <--> fakes
+  proxy --> store
+  store --> gradeA
+  gradeA --> report
+  driver <--> proxy
+  proxy <--> sut
+  official <--> sut
+  store --> suites
+  suites --> report
+  official --> report
+  desc --> report
+  judge -.-> report
+  classDef coreC fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+  classDef aC fill:#EEEDFE,stroke:#534AB7,color:#26215C
+  classDef bC fill:#FAECE7,stroke:#993C1D,color:#4A1B0C
+  classDef ext fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A
+  class loader,proxy,store,report coreC
+  class adapters,fakes,chaos,gradeA aC
+  class driver,official,suites,desc bC
+  class sut,judge,cli,cases ext
+  style core fill:#F7FCFA,stroke:#0F6E56
+  style modeA fill:#F8F7FF,stroke:#534AB7
+  style modeB fill:#FFF8F5,stroke:#993C1D

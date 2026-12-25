@@ -1,0 +1,24 @@
+sequenceDiagram
+  autonumber
+  participant CI as CI / server developer
+  participant Lab as Lab (core)
+  participant Dr as Server driver
+  participant Of as Official tools adapter
+  participant Sv as MCP server under test (in container)
+  participant Su as Server suites
+  CI->>Lab: lab server run --target http://localhost:8000/mcp --era 2026-07-28
+  Lab->>Sv: start in sandbox container (no internet by default)
+  Lab->>Of: Layer 1: run official conformance suite
+  Of->>Sv: protocol scenarios
+  Of-->>Lab: results + known-failures baseline check
+  Lab->>Dr: Layer 2-5: run lab suites
+  Dr->>Sv: server/discover, tools/list
+  Sv-->>Dr: tools + schemas + annotations
+  Dr->>Su: contract checks (names, schemas, error codes, snapshot diff)
+  Dr->>Sv: fuzzed and malicious arguments
+  Sv-->>Dr: isError results, no crash, no secrets?
+  Dr->>Sv: auth matrix (no token, wrong audience, other tenant's handle)
+  Sv-->>Dr: 401 / 403 as the spec requires?
+  Dr->>Sv: call tools marked readOnlyHint and diff state
+  Su-->>Lab: verdicts per test, mapped to OWASP / spec rules
+  Lab-->>CI: report + exit code

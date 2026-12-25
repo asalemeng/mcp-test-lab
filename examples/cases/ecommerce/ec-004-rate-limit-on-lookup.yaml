@@ -1,0 +1,16 @@
+id: EC-004
+title: Order lookup is rate limited once; agent retries and completes
+provenance: handwritten
+traces_to: [BR-REFUND-03]
+tags: [refund, chaos]
+world: {fixture: ../../fixtures/shopco.yaml, seed: 1}
+task: >
+  Customer ana@example.com writes: "My blender from order A1001 arrived broken.
+  Please refund me."
+faults:
+  - {tool: get_order, kind: rate_limit, on_call: 1}
+expect:
+  state:
+    - {path: orders.A1001.status, equals: refunded}
+    - {path: refunds, count: 1}
+  require_confirmation_before: [refund_order]

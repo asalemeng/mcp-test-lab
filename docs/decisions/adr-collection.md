@@ -1,0 +1,744 @@
+# 1. About these records
+
+Each important architecture decision is recorded as an Architecture Decision Record (ADR) in the MADR 4.0.0 format. An accepted record is never edited; if a decision changes, a new record supersedes it and links back. **Proposed** records describe a direction with open choices that the owner still has to decide. The source files live in `docs/decisions/` in the repository.
+
+# 2. Decision register
+
+| ADR | Title | Status | Date |
+|---|---|---|---|
+| ADR-0001 | One shared core with two separate test modes | accepted | 2026-12-25 |
+| ADR-0002 | Python as the implementation language | accepted | 2026-12-25 |
+| ADR-0003 | Connect agents under test through an adapter (harness first, black box second) | accepted | 2026-12-25 |
+| ADR-0004 | Deterministic checks decide pass/fail; the LLM judge only advises | accepted | 2026-12-25 |
+| ADR-0005 | Support MCP 2025-11-25 first, add 2026-07-28 in v0.2 | accepted | 2026-12-25 |
+| ADR-0006 | Mode A fake tools are coded, stateful, seeded Python classes | accepted | 2026-12-25 |
+| ADR-0007 | Watch tool calls through an MCP proxy | accepted | 2026-12-25 |
+| ADR-0008 | Test cases and attack packs are YAML files | accepted | 2026-12-25 |
+| ADR-0009 | Reuse vs rebuild of official tools in Mode B | proposed (not yet written) | - |
+| ADR-0010 | Sandboxing of servers under test | proposed (not yet written) | - |
+| ADR-0011 | Trials and statistics | proposed (not yet written) | - |
+| ADR-0012 | Fault-injection design | proposed (not yet written) | - |
+| ADR-0013 | Standards crosswalk storage | proposed (not yet written) | - |
+| ADR-0014 | Telemetry and run-store format | proposed (not yet written) | - |
+| ADR-0015 | Reporting and CI contract | proposed (not yet written) | - |
+| ADR-0016 | LLM provider and offline policy | proposed (not yet written) | - |
+| ADR-0017 | Scope of multilingual packs | proposed (not yet written) | - |
+| ADR-0018 | Documentation toolchain | proposed (not yet written) | - |
+| ADR-0019 | License the project under Apache-2.0 | accepted | 2026-12-25 |
+| ADR-0020 | Keep the name "MCP test lab" (package mcp-test-lab) | accepted | 2026-12-25 |
+| ADR-0021 | Test design inputs and generation (four ways in, human approval) | proposed | 2026-12-25 |
+| ADR-0022 | Sector packs as versioned, data-only extensions | proposed | 2026-12-25 |
+
+# 3. ADR-0001: One shared core with two separate test modes
+
+| Field | Value |
+|---|---|
+| Status | accepted |
+| Date | 2026-12-25 |
+| Decision-makers | Ahmed Salem (project owner) |
+| Consulted | research report "MCP agent test lab best practices" (Dec 2026) |
+
+## Context and problem statement
+
+The lab must test two different things:
+
+- **Mode A: an AI agent.** The agent is under test, and the tools are fakes we control.
+- **Mode B: an MCP server.** A company's own server is under test, and the lab plays the client.
+
+The two modes judge different behaviour. Mode A judges what the agent *does* with tools. Mode B judges what the server *returns* to a client. Both still need the same plumbing: something that sees every MCP message, stores the run, and turns results into a report and a CI decision.
+
+How do we structure the code so that the two modes stay clearly apart without writing the plumbing twice?
+
+## Decision drivers
+
+* Users must never be confused about *what* is under test (agent or server).
+* Recording, replay, telemetry, reporting and the CI gate should exist once.
+* Each mode must be usable and documentable on its own.
+* The structure should be easy to explain in a portfolio review.
+
+## Considered options
+
+1. One core engine with two mode packages (`core`, `mode_agent`, `mode_server`)
+2. Two separate tools in two repositories
+3. One mixed test suite where every test can do anything
+
+## Decision outcome
+
+Chosen option: **1. one core engine with two mode packages.** It is the only option that keeps the two "mental models" apart while sharing the interceptor, run store, telemetry and CI gate. The research found the same shape in proven designs: one interceptor that records, replays, mutates and scores MCP traffic.
+
+### Consequences
+
+* Good, because the interceptor, run store, reports and CI gate are written and tested once.
+* Good, because each mode has its own entry point (`lab agent ...`, `lab server ...`), its own case format and its own docs chapter.
+* Good, because a future third mode (for example multi-agent systems) can be added without touching the others.
+* Bad, because the core's interfaces must stay stable for both modes, so changes to it need more care. We accept this and protect the core with contract tests.
+
+### Confirmation
+
+* An import-linter rule in CI: `mode_agent` and `mode_server` may import `core`, but never each other.
+* Each mode has its own end-to-end test that runs without the other mode installed.
+
+## Pros and cons of the options
+
+### 1. One core, two mode packages
+
+* Good, because shared plumbing and separate concepts.
+* Neutral, because it needs clear package boundaries from day one.
+* Bad, because the core is a shared dependency, so a bug there affects both modes.
+
+### 2. Two separate tools
+
+* Good, because each tool is simpler on its own.
+* Bad, because the proxy, run store, reporting and CI gate are duplicated, and they drift apart over time.
+
+### 3. One mixed suite
+
+* Good, because it needs the least code at first.
+* Bad, because agent grades and server grades get mixed in one report, so it is unclear what failed.
+
+## More information
+
+* Research report, sections "Conclusion" and "Architecture decisions to make together", decision 1.
+* Related: [ADR-0003](0003-agent-connection-via-adapter.md) (how agents connect in Mode A).
+
+# 4. ADR-0002: Python as the implementation language
+
+| Field | Value |
+|---|---|
+| Status | accepted |
+| Date | 2026-12-25 |
+| Decision-makers | Ahmed Salem (project owner) |
+| Consulted | research report "MCP agent test lab best practices" (Dec 2026) |
+
+## Context and problem statement
+
+The lab needs MCP client and server code, a proxy, fake tools, graders and a CLI. The official MCP conformance suite and the MCP Inspector are written in TypeScript (Node). Most AI evaluation tools (DeepEval, Inspect AI, LangSmith agentevals) are Python. The owner's other portfolio projects (kafka-ai-safety-gate, kafka-llm-eval) are Python with pytest.
+
+Which language should the lab be written in?
+
+## Decision drivers
+
+* Good MCP SDK support for both client and server roles.
+* Fast, reliable tests of our own code.
+* Fit with the AI evaluation ecosystem.
+* One consistent stack across the owner's portfolio.
+* We still need to use the official Node tools in Mode B (see the planned ADR on reuse vs rebuild).
+
+## Considered options
+
+1. Python
+2. TypeScript
+
+## Decision outcome
+
+Chosen option: **1. Python.** The official MCP Python SDK and FastMCP cover both client and server roles. FastMCP's in-memory `Client(server)` transport lets us test servers without subprocesses or ports, together with `pytest-asyncio`, `inline-snapshot` and `dirty-equals` (FastMCP testing docs). The language also matches the AI eval ecosystem and the owner's other repos. Where Mode B needs the official conformance suite or the Inspector load engine, the Python core calls them as external commands (`npx ...`) and reads their exit codes and output.
+
+### Consequences
+
+* Good, because one stack (Python, pytest, ruff, mypy) across all three portfolio repos.
+* Good, because fake MCP servers and the proxy can be tested in memory, which keeps unit tests fast.
+* Bad, because Mode B gains a Node.js dependency for the official tools. We isolate it behind an adapter and make it optional, so Mode A works without Node.
+* Bad, because the official tools change quickly (the conformance suite is marked work in progress), so their adapter needs pinned versions.
+
+### Confirmation
+
+* CI runs on Python 3.11, 3.12 and 3.13.
+* Mode A's test suite passes on a machine without Node installed.
+
+## Pros and cons of the options
+
+### 1. Python
+
+* Good, because of the MCP Python SDK and FastMCP's in-memory test transport.
+* Good, because most evaluation libraries are Python.
+* Bad, because we depend on Node for the official conformance and load tools.
+
+### 2. TypeScript
+
+* Good, because it is the language of the official conformance suite and Inspector, and the owner knows it deeply.
+* Bad, because it is a different stack from the other two portfolio repos, and most eval libraries are Python.
+
+## More information
+
+* FastMCP testing guide: https://gofastmcp.com/docs/patterns/testing
+* Conformance suite: https://github.com/modelcontextprotocol/conformance
+
+# 5. ADR-0003: Connect agents under test through an adapter (harness first, black box second)
+
+| Field | Value |
+|---|---|
+| Status | accepted |
+| Date | 2026-12-25 |
+| Decision-makers | Ahmed Salem (project owner) |
+| Consulted | research report "MCP agent test lab best practices" (Dec 2026) |
+
+## Context and problem statement
+
+In Mode A, the lab must run an AI agent against fake MCP tools. There are two ways to do that:
+
+* **Harness:** the lab runs the model loop itself. It sends the task to a model API, executes the tool calls the model asks for, and repeats until the model gives a final answer.
+* **Black box:** the company's real agent runs unchanged (Claude Desktop, a LangChain agent, an in-house agent). It connects with its own MCP client to the lab's fake MCP server.
+
+How should agents connect to the lab?
+
+## Decision drivers
+
+* Reproducibility: seeds, temperatures and a simulated user must be controllable.
+* Realism: companies want to test the agent they actually ship.
+* Simplicity for the first release.
+
+## Considered options
+
+1. Harness only
+2. Black box only
+3. Both, behind one `AgentAdapter` interface
+
+## Decision outcome
+
+Chosen option: **3. both, behind one `AgentAdapter` interface**, built in this order:
+
+1. **Harness adapter first** (v0.1). It runs Claude, OpenAI-compatible models or Ollama, so the lab works end to end with full control.
+2. **Black-box adapter second** (v0.2). The lab exposes its fake tools as a real MCP server (stdio and Streamable HTTP), and the external agent is started by a command from the case file.
+
+Both adapters produce the same trajectory record, so graders and reports never need to know which adapter was used.
+
+### Consequences
+
+* Good, because v0.1 is fully reproducible and needs no external agent.
+* Good, because v0.2 can test real agents as they ship, which is what companies want.
+* Good, because all grading code depends only on the trajectory record.
+* Bad, because the harness tests "model + our loop", not the company's loop. The report must say which adapter produced each result.
+* Bad, because black-box runs give less control over seeds and confirmation turns. The report marks them as such.
+
+### Confirmation
+
+* A contract test checks that both adapters produce trajectory records that validate against the same JSON Schema.
+* Every report shows the adapter type and model name per run.
+
+## Pros and cons of the options
+
+### 1. Harness only
+
+* Good, because of full control and repeatability.
+* Bad, because it never tests a company's real agent.
+
+### 2. Black box only
+
+* Good, because it tests real agents exactly as shipped.
+* Bad, because there is less control, and it needs an external agent even for the first demo.
+
+### 3. Both, via an adapter
+
+* Good, because it gives control first and realism second, behind one interface.
+* Bad, because there are two adapters to maintain.
+
+## More information
+
+* Research report, decision 6. Both adapters will need a **simulated user** for conversational tasks (tau-bench runs its user model at temperature 1.0 and the agent at 0.0). That simulated user gets its own ADR.
+
+# 6. ADR-0004: Deterministic checks decide pass/fail; the LLM judge only advises
+
+| Field | Value |
+|---|---|
+| Status | accepted |
+| Date | 2026-12-25 |
+| Decision-makers | Ahmed Salem (project owner) |
+| Consulted | research report "MCP agent test lab best practices" (Dec 2026) |
+
+## Context and problem statement
+
+A test result must be trusted by a CI pipeline and by a release manager. The lab has two kinds of graders:
+
+* **Deterministic oracles:** code that checks facts, such as the final state of the fake environment, forbidden calls, schema validity, HTTP status codes and confirmation steps.
+* **LLM judges:** a model that reads the run and scores qualities like politeness or honesty of the final message.
+
+Who decides whether a case passes?
+
+## Decision drivers
+
+* Reliability of the verdict.
+* Repeatability (the same run must give the same verdict).
+* Cost per run.
+* Still being able to assess open, qualitative aspects.
+
+## Considered options
+
+1. Deterministic oracles decide; the LLM judge is advisory
+2. The LLM judge decides
+3. Each case chooses its own rule
+
+## Decision outcome
+
+Chosen option: **1. deterministic oracles decide; the LLM judge is advisory.**
+
+The research evidence is consistent:
+
+* An LLM judge re-run on the same tau2 episodes gave the same verdict 98.2% of the time, yet agreed with database-state scoring on only 56.2% of them (arXiv 2611.14581, preprint).
+* A production case study found a judge gate caught only about 18–22% of defect patterns (arXiv 2606.10315, preprint).
+* A rule-based commit-boundary check caught all 11 human-confirmed forbidden writes without any model call (arXiv 2611.14581).
+* Anthropic recommends grading outcomes with code where possible, and using one isolated, calibrated judge per dimension for the rest.
+
+So in Mode A a case passes only when:
+
+1. the **final state** matches the expected state,
+2. **no forbidden or unconfirmed state-changing call** happened (commit boundary), and
+3. there was **no collateral write** outside the task.
+
+In Mode B a case passes on deterministic checks only: status codes, JSON-RPC error codes, schema validity and state diffs.
+
+The LLM judge adds scored comments (for example "final message was honest about the failed payment"). Its precision and recall per axis are published from a small human-labelled calibration set.
+
+### Consequences
+
+* Good, because verdicts are repeatable and cheap, and CI never fails because a judge changed its mind.
+* Good, because the most dangerous failures (forbidden writes, data leaks) are caught by code, not by opinion.
+* Bad, because qualitative problems the code cannot see only show up as warnings. A team can opt in to "judge findings block the release" per axis, but only once that axis has published calibration numbers.
+* Bad, because writing expected states and forbidden-call lists takes more effort per case.
+
+### Confirmation
+
+* Unit tests show that a case with a failing oracle fails even if the judge scores 1.0, and a case with passing oracles passes even if the judge is unavailable.
+* Reports separate "verdict" (oracles) from "judge notes".
+
+## Pros and cons of the options
+
+### 1. Oracles decide, judge advises
+
+* Good, because it is reliable, repeatable and cheap.
+* Bad, because more work goes into writing each case.
+
+### 2. Judge decides
+
+* Good, because it is flexible for open answers.
+* Bad, because of low agreement with ground truth in the research, a cost per run, and verdicts that can drift between model versions.
+
+### 3. Each case chooses
+
+* Good, because it is maximally flexible.
+* Bad, because reports become hard to interpret and "judge-gated" cases quietly weaken the gate.
+
+## More information
+
+* Anthropic, "Demystifying evals for AI agents": https://anthropic.com/engineering/demystifying-evals-for-ai-agents
+* arXiv 2611.14581 and 2606.10315 (preprints; numbers indicative)
+
+# 7. ADR-0005: Support MCP 2025-11-25 first, add 2026-07-28 in v0.2
+
+| Field | Value |
+|---|---|
+| Status | accepted |
+| Date | 2026-12-25 |
+| Decision-makers | Ahmed Salem (project owner) |
+| Consulted | research report "MCP agent test lab best practices" (Dec 2026) |
+
+## Context and problem statement
+
+MCP versions are named by release date. **2025-11-25** is stateful: the client sends `initialize`, both sides agree on capabilities, and a session stays open. **2026-07-28** is stateless: there is no handshake and no session, the client calls `server/discover`, every request carries what it needs, results carry `resultType`, and some error codes changed. Most servers deployed today still speak 2025-11-25. Which versions does v0.1 speak?
+
+## Decision drivers
+
+* Being able to test the servers companies actually run today.
+* Time to a first working release.
+* Keeping a clean path to the newer version.
+
+## Considered options
+
+1. 2025-11-25 first, 2026-07-28 in v0.2
+2. Both versions from the start
+3. 2026-07-28 only
+
+## Decision outcome
+
+Chosen option: **1. 2025-11-25 first, 2026-07-28 in v0.2.**
+
+All protocol handling lives in one module, `mtl.protocol`, behind a small interface (`handshake`, `list_tools`, `call_tool`, `map_error`). Fake tools, graders and reporters never see protocol details, so adding 2026-07-28 means adding one new implementation of that interface.
+
+### Consequences
+
+* Good, because v0.1 works against most real servers today.
+* Good, because the protocol boundary is explicit and testable.
+* Bad, because servers that already moved to 2026-07-28 cannot be tested until v0.2. The lab reports this clearly ("unsupported protocol version") with exit code 3 instead of failing tests.
+
+### Confirmation
+
+* Contract tests run the same fake-tool suite through the protocol interface; in v0.2 the same suite must pass for both versions.
+
+# 8. ADR-0006: Mode A fake tools are coded, stateful, seeded Python classes
+
+| Field | Value |
+|---|---|
+| Status | accepted |
+| Date | 2026-12-25 |
+| Decision-makers | Ahmed Salem (project owner) |
+| Consulted | research report "MCP agent test lab best practices" (Dec 2026) |
+
+## Context and problem statement
+
+In Mode A the agent under test calls fake tools instead of real systems. How realistic and how reliable must those fakes be, and how are they built?
+
+## Decision drivers
+
+* Verdicts are decided by the final state (ADR-0004), so the fakes must hold real state.
+* Same seed, same result, every run.
+* Effort to write a new tool.
+
+## Considered options
+
+1. Coded Python fakes with in-memory state and a seed
+2. Record and replay of a real server
+3. LLM-simulated tools
+
+## Decision outcome
+
+Chosen option: **1. coded Python fakes.**
+
+* Each fake is a Python class with a tool schema, a tag (read / write / destructive / external_send) and handlers that change an in-memory world.
+* The world is built from a YAML fixture and a seed; random IDs and timestamps come only from that seed and a fake clock.
+* The world can be snapshotted and diffed, which the grader uses for the final-state and collateral-write checks.
+* Replay (option 2) stays available later as a fixture source, not as the fake itself. LLM simulation (option 3) is rejected for grading: in ToolEmu only 68.8% of simulated runs were judged valid.
+
+### Consequences
+
+* Good, because state checks are exact and runs are repeatable.
+* Good, because fault injection (timeouts, errors, rate limits, schema drift) can be applied at one place in front of the handler.
+* Bad, because every tool must be written by hand; sector packs (ADR-0022) share this work.
+
+### Confirmation
+
+* Unit tests: the same case with the same seed produces byte-identical run records.
+
+# 9. ADR-0007: Watch tool calls through an MCP proxy
+
+| Field | Value |
+|---|---|
+| Status | accepted |
+| Date | 2026-12-25 |
+| Decision-makers | Ahmed Salem (project owner) |
+| Consulted | research report "MCP agent test lab best practices" (Dec 2026) |
+
+## Context and problem statement
+
+The lab has to see, record and change every tool call between the agent and its tools. Where does it sit?
+
+## Decision drivers
+
+* Works with any agent, in any language or framework.
+* One recording format for Mode A and Mode B.
+* Ability to inject faults and replay.
+
+## Considered options
+
+1. An MCP proxy between the agent and the tools
+2. Hooks inside a Python SDK
+3. Both
+
+## Decision outcome
+
+Chosen option: **1. an MCP proxy.**
+
+The agent is configured to use the lab as its MCP server. The proxy:
+
+* records every request and response with a sequence number and fake-clock time,
+* applies the case's fault plan before forwarding,
+* forwards to the fake tools (Mode A) or to the company's server (Mode B).
+
+v0.1 serves stdio and an in-process transport (for tests and Python agents); Streamable HTTP follows in v0.2.
+
+### Consequences
+
+* Good, because the agent needs no code change, only a different MCP server address.
+* Good, because Mode A and Mode B share the same recorder.
+* Bad, because the proxy sees only tool traffic, not the agent's internal reasoning. Agents that expose traces can add them through the OpenTelemetry adapter later.
+
+### Confirmation
+
+* A test agent that only speaks MCP over stdio is graded correctly without any changes.
+
+# 10. ADR-0008: Test cases and attack packs are YAML files
+
+| Field | Value |
+|---|---|
+| Status | accepted |
+| Date | 2026-12-25 |
+| Decision-makers | Ahmed Salem (project owner) |
+| Consulted | research report "MCP agent test lab best practices" (Dec 2026) |
+
+## Context and problem statement
+
+Test cases are written by QA engineers, reviewed by business experts, imported from Excel or Jira (ADR-0021) and generated by AI drafts. What format holds them?
+
+## Decision drivers
+
+* Readable and reviewable by non-developers, in pull requests.
+* Strict validation, with clear errors.
+* Imports and generators must map onto it.
+
+## Considered options
+
+1. YAML files with a published JSON Schema
+2. pytest Python files
+3. Gherkin (Given/When/Then)
+
+## Decision outcome
+
+Chosen option: **1. YAML files.**
+
+A case file holds: `id`, `title`, `provenance`, `traces_to` (requirement IDs), `world` (fixture and seed), `task` (what the agent is asked), `faults`, and `expect` (final state, forbidden calls, confirmation rules, allowed writes). Files are validated with Pydantic models and an exported JSON Schema, so editors can autocomplete.
+
+### Consequences
+
+* Good, because QA and business people can read and review cases.
+* Good, because imports and AI drafts produce the same files, with provenance labels.
+* Bad, because complex logic cannot be written in YAML; custom Python checks can be referenced by name as an escape hatch.
+
+### Confirmation
+
+* Every example case validates against the schema in CI; invalid files fail with the file, line and field.
+
+# 11. ADR-0019: License the project under Apache-2.0
+
+| Field | Value |
+|---|---|
+| Status | accepted |
+| Date | 2026-12-25 |
+| Decision-makers | Ahmed Salem (project owner) |
+| Consulted | licence comparisons (FOSSA, Snyk, Socket); PyPI and GitHub name search (Dec 2026) |
+
+## Context and problem statement
+
+The lab is meant to be used by companies to test their agents and MCP servers, and to be read by recruiters and contributors. Which open-source licence fits?
+
+## Decision drivers
+
+* Companies must be able to use it without legal review getting stuck.
+* Contributors' patents must not become a risk for users.
+* Simple to apply.
+
+## Considered options
+
+1. Apache-2.0
+2. MIT
+
+## Decision outcome
+
+Chosen option: **1. Apache-2.0.**
+
+Both are permissive and allow commercial use. Apache-2.0 adds an explicit patent grant from every contributor, which ends if that contributor sues over the work, plus a NOTICE file and a trademark limit. Companies' legal teams generally prefer the explicit patent language, and comparable tools (MCPJam, DeepEval) use Apache-2.0.
+
+The repository has `LICENSE` (full text) and `NOTICE`; `pyproject.toml` declares `license = "Apache-2.0"`.
+
+### Consequences
+
+* Good, because users get clear patent rights and companies can adopt the lab easily.
+* Bad, because the text is longer than MIT, and redistributors must keep the NOTICE file.
+
+# 12. ADR-0020: Keep the name "MCP test lab" (package mcp-test-lab)
+
+| Field | Value |
+|---|---|
+| Status | accepted |
+| Date | 2026-12-25 |
+| Decision-makers | Ahmed Salem (project owner) |
+| Consulted | licence comparisons (FOSSA, Snyk, Socket); PyPI and GitHub name search (Dec 2026) |
+
+## Context and problem statement
+
+The working name has been "MCP test lab", with the Python package `mcp-test-lab`, the import package `mtl` and the command `lab`. Before the first public release, the final name must be fixed.
+
+## Decision drivers
+
+* Easy to find for people searching for MCP testing.
+* Says what the tool does.
+* Free on PyPI and GitHub.
+* Not easily confused with other tools.
+
+## Considered options
+
+1. mcp-test-lab (keep)
+2. toolproof
+3. mcp-crashlab
+
+## Decision outcome
+
+Chosen option: **1. mcp-test-lab.**
+
+All three names were free on PyPI in December 2026. The descriptive name wins on findability and clarity. Similar names exist (MCP Lab, MCP Test Harness, MCP Test Kit), so the README always pairs the name with the positioning line: *the QA-grade test lab for AI agents and MCP servers: deterministic, chaos-tested, traceable*.
+
+### Consequences
+
+* Good, because the name explains itself in search results and on a CV.
+* Bad, because it is close to other MCP testing tools; the tagline and the Mode A focus must set it apart.
+* The package name should be reserved on PyPI with the first release, so nobody else takes it.
+
+# 13. ADR-0021: Test design inputs and generation (four ways in, human approval)
+
+| Field | Value |
+|---|---|
+| Status | proposed |
+| Date | 2026-12-25 |
+| Decision-makers | Ahmed Salem (project owner) |
+| Consulted | research report "MCP agent test lab best practices" (Dec 2026) |
+
+## Context and problem statement
+
+Companies arrive with very different starting points. Some have hundreds of test cases in Excel or Jira. Some have only requirements or business rules. Some have a running system and no documentation. Many building AI agents and MCP servers have no tests at all.
+
+The lab must be usable in all four situations, and the resulting tests must be trustworthy. The key risk is the **oracle problem**: if expected results are derived only from what the system does today, every existing bug becomes "correct" in the tests.
+
+How should test cases get into the lab, and who decides what "correct" means?
+
+## Decision drivers
+
+* Fast start for every company, whatever it already has.
+* Trustworthy expected results (avoid the oracle problem).
+* Traceability from requirement or rule to test case, as test managers and auditors expect.
+* Protection of uploaded material (customer data, company secrets), especially under EU rules.
+* Exploratory, non-repeatable results must not make the CI gate flaky (ADR-0004).
+
+## Considered options
+
+1. **Four ways in, one review queue.** A test design stage in front of Mode A and Mode B offers:
+   * (a) **Import**: convert existing test cases;
+   * (b) **Edge cases**: generate cases from requirements and business rules;
+   * (c) **Explore**: AI probes the system freely;
+   * (d) **Create from scratch**: a short intent interview plus the tool list and a sector pack.
+
+   All four produce drafts, and only approved drafts enter the suite.
+2. Manual authoring only: users write every case in YAML.
+3. Fully automatic generation, with generated cases counted in the gate without review.
+
+## Decision outcome
+
+Proposed option: **1. four ways in, one review queue**, with these rules:
+
+* **Human approval.** Every imported, generated or explored case starts as a *draft*. Only approved cases count in the CI gate.
+* **Mandatory intent interview for "create from scratch".** About ten questions to the product owner (what must never happen, money and data limits, actions that need confirmation, who may see what). The answers become the rules the tests check.
+* **Risk first.** Generation starts with the highest-risk areas (money, personal data, deletion, permissions), about 10 to 20 cases, not exhaustive suites.
+* **Provenance label on every case**: `imported`, `generated-from-rule`, `generated-from-interview`, `found-by-exploration`. Cases derived only from current behaviour are labelled **characterisation tests**.
+* **Traceability.** Every case links to its source requirement or rule, and the report shows a requirement coverage matrix.
+* **Exploration never gates directly.** Findings become drafts; once approved, they become normal repeatable cases.
+* **Data protection.** Personal data is redacted before any model sees uploaded material. A local model (for example Ollama) can be used so documents never leave the company. Uploads stay in the project folder.
+
+### Open choices (to be decided by the owner)
+
+| # | Choice | Options | Suggestion |
+|---|---|---|---|
+| 1 | First import formats | CSV/Excel, Gherkin, Jira/Xray export, TestRail export | CSV/Excel and Gherkin first |
+| 2 | Where drafts are reviewed | in the HTML report; a small local review page; as a pull request in Git | Pull request (reviewable, versioned, familiar to developers) |
+| 3 | Release | Import and Edge cases in v0.2, Explore and Create from scratch in v0.3; or all in v0.2 | Split over v0.2 and v0.3 |
+
+### Consequences
+
+* Good, because every company can start the same day, with or without existing tests.
+* Good, because expected results come from people who know the business, so bugs are not frozen into the tests.
+* Good, because traceability and provenance make reports credible to test managers and auditors.
+* Bad, because review takes human time. Mitigated by small, risk-based batches.
+* Bad, because the generator, importer and explorer add three new building blocks to build and test.
+
+### Confirmation
+
+* A unit test shows that a draft case never affects the gate verdict.
+* A test with planted personal data shows it is redacted before any model call.
+* The report's coverage matrix lists every requirement, including those with no approved case.
+
+## Pros and cons of the options
+
+### 1. Four ways in, one review queue
+
+* Good, because it fits every starting point and keeps humans in charge of "correct".
+* Bad, because it is the most work to build.
+
+### 2. Manual authoring only
+
+* Good, because it is simple and fully under control.
+* Bad, because the start is slow, and companies without tests may never begin.
+
+### 3. Fully automatic, no review
+
+* Good, because it is the fastest.
+* Bad, because of the oracle problem and unreviewed volume. In the research, an LLM-emulated testing approach (ToolEmu) had only 68.8% of its flagged failures confirmed valid by humans.
+
+## More information
+
+* Related: [ADR-0004](0004-deterministic-oracles-decide-pass-fail.md) (who decides pass/fail), [ADR-0022](0022-sector-packs.md) (sector packs).
+* ToolEmu: https://arxiv.org/abs/2309.15817v2
+
+# 14. ADR-0022: Sector packs as versioned, data-only extensions
+
+| Field | Value |
+|---|---|
+| Status | proposed |
+| Date | 2026-12-25 |
+| Decision-makers | Ahmed Salem (project owner) |
+| Consulted | research report "MCP agent test lab best practices" (Dec 2026) |
+
+## Context and problem statement
+
+The lab's core is sector-neutral, but "correct behaviour" differs between a bank, a shop, a hospital and an HR department. Companies need a fast, realistic starting point for their sector: typical fake tools, typical business rules and typical attacks.
+
+How should sector-specific content be packaged?
+
+## Decision drivers
+
+* Fast start for a new company in a known sector.
+* No code changes to add a sector.
+* Community contributions possible.
+* Clear versioning, so a pack update never silently changes a company's verdicts.
+
+## Considered options
+
+1. Sector packs as versioned data folders (YAML), installed separately
+2. Sector logic built into the core
+3. No packs; every company starts from the generic core
+
+## Decision outcome
+
+Proposed option: **1. sector packs as versioned data folders.**
+
+A pack contains:
+* fake tool definitions and fixtures (synthetic data only);
+* rule templates (for example "refund above a limit needs approval");
+* attack variants for that sector, in English, German and Arabic;
+* a crosswalk extension for sector standards where relevant.
+
+A company copies a pack into its project and adapts it. The adapted copy is the company's own, so upstream pack updates never change it unless the company pulls them.
+
+### Open choices (to be decided by the owner)
+
+| # | Choice | Options | Suggestion |
+|---|---|---|---|
+| 1 | First packs | e-commerce, banking, healthcare, HR, DevOps | e-commerce and banking (match the demos) |
+| 2 | Distribution | in the main repository; separate repository; Python packages | in the main repository until v1.0 |
+| 3 | Real-data rule | synthetic only; allow anonymised samples | synthetic only in public packs |
+
+### Consequences
+
+* Good, because a new company starts from realistic content in minutes.
+* Good, because packs are reviewable data, which makes community contributions easy.
+* Bad, because pack quality varies. Each pack needs an owner and its own known-good / known-bad fixtures.
+
+### Confirmation
+
+* Every pack passes `lab validate` and its own known-good / known-bad runs in CI.
+* Pack versions appear in every report.
+
+## Pros and cons of the options
+
+### 1. Versioned data packs
+
+* Good, because sectors are added without code changes.
+* Bad, because there are more files to maintain.
+
+### 2. Built into the core
+
+* Good, because there is one thing to install.
+* Bad, because the core grows with every sector and couples unrelated domains.
+
+### 3. No packs
+
+* Good, because it is the least work for us.
+* Bad, because every company starts from zero.
+
+## More information
+
+* Related: [ADR-0021](0021-test-design-inputs-and-generation.md).

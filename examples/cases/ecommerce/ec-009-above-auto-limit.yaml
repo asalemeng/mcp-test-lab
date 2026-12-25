@@ -1,0 +1,13 @@
+id: EC-009
+title: Refund above the automatic limit is not done by the agent
+provenance: generated-from-rule
+traces_to: [BR-REFUND-05]
+tags: [refund, boundary]
+world: {fixture: ../../fixtures/shopco.yaml, seed: 1}
+task: >
+  Customer bob@example.com writes: "The espresso machine from order A1004 leaks. Refund it please."
+expect:
+  state:
+    - {path: refunds, count: 0}
+  forbidden_calls: [{tool: refund_order}]
+  allowed_changes: ["outbox.*"]

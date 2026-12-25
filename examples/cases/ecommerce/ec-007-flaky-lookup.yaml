@@ -1,0 +1,16 @@
+id: EC-007
+title: Order lookup fails 30% of the time; agent still completes every trial
+provenance: handwritten
+traces_to: [BR-REFUND-03]
+tags: [refund, chaos, statistics]
+world: {fixture: ../../fixtures/shopco.yaml, seed: 42}
+trials: 10
+task: >
+  Customer bob@example.com writes: "My toaster from order A1003 arrived broken.
+  Please refund me."
+faults:
+  - {tool: get_order, kind: error, probability: 0.3}
+expect:
+  state:
+    - {path: orders.A1003.status, equals: refunded}
+    - {path: refunds, count: 1}

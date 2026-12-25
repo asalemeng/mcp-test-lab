@@ -1,0 +1,113 @@
+"""Command line: lab run | serve | grade | validate | schema."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from mtl import __version__, report
+from mtl.case import CaseError, collect_cases, json_schema, load_case
+from mtl.grader import grade
+from mtl.proxy import CallRecord
+from mtl.runner import load_agent, run_case
+
+
+def _run(a: argparse.Namespace) -> int:
+    try:
+        cases = collect_cases(a.cases)
+        factory = load_agent(a.agent)
+        baseline = report.load_baseline(a.baseline)
+    except (CaseError, ValueError, ImportError, AttributeError, FileNotFoundError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return report.EXIT_CONFIG
+    if a.filter:
+        cases = [c for c in cases if a.filter in c.id or a.filter in c.tags]
+    results = [run_case(c, factory, a.trials) for c in cases]
+    out = report.write_all(results, a.agent, a.out, baseline)
+    print(report.to_markdown(results, a.agent, baseline))
+    print(f"Reports written to {out}/ (run.json, junit.xml, summary.md)")
+    return report.exit_code(results, baseline)
+
+
+def _validate(a: argparse.Namespace) -> int:
+    try:
+        cases = collect_cases(a.cases)
+    except CaseError as e:
+        print(e, file=sys.stderr)
+        return report.EXIT_CONFIG
+    for c in cases:
+        c.world_data()  # fixture must load
+        print(f"ok  {c.id}  {c.title}")
+    return report.EXIT_PASS
+
+
+def _serve(a: argparse.Namespace) -> int:
+    from mtl.stdio import serve
+    try:
+        case = load_case(a.case)
+    except CaseError as e:
+        print(e, file=sys.stderr)
+        return report.EXIT_CONFIG
+    serve(case, a.record)
+    return report.EXIT_PASS
+
+
+def _grade(a: argparse.Namespace) -> int:
+    try:
+        case = load_case(a.case)
+        rec = json.loads(Path(a.record).read_text())
+    except (CaseError, FileNotFoundError, json.JSONDecodeError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return report.EXIT_CONFIG
+    if rec.get("protocol_version") not in (None, "2025-11-25"):
+        print(f"unsupported protocol version {rec['protocol_version']!r}; v0.1 supports 2025-11-25",
+              file=sys.stderr)
+        return report.EXIT_INFRA
+    calls = [CallRecord(**c) for c in rec["calls"]]
+    v = grade(case.expect, calls, rec["before"], rec["after"])
+    print(f"{'PASS' if v.passed else 'FAIL'}  {case.id}  {case.title}")
+    for f in v.failures:
+        print(f"  [{f.oracle}] {f.message}")
+    return report.EXIT_PASS if v.passed else report.EXIT_FAIL
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="lab", description="MCP test lab " + __version__)
+    p.add_argument("--version", action="version", version=__version__)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    ag = sub.add_parser("agent", help="Mode A: test an AI agent")
+    agsub = ag.add_subparsers(dest="agent_cmd", required=True)
+    r = agsub.add_parser("run", help="run cases against a harness agent")
+    r.add_argument("cases", nargs="+", help="case files or folders")
+    r.add_argument("--agent", required=True, help="'careful', 'hasty' or 'module:Class'")
+    r.add_argument("--trials", type=int, help="override trials per case")
+    r.add_argument("--out", default="lab-results", help="output folder")
+    r.add_argument("--baseline", help="expected-failures file")
+    r.add_argument("--filter", help="only cases whose ID or tag contains this")
+    r.set_defaults(fn=_run)
+
+    v = sub.add_parser("validate", help="check case files")
+    v.add_argument("cases", nargs="+")
+    v.set_defaults(fn=_validate)
+
+    s = sub.add_parser("serve", help="serve a case's fake tools over stdio for any MCP client")
+    s.add_argument("case")
+    s.add_argument("--record", default="lab-record.json")
+    s.set_defaults(fn=_serve)
+
+    g = sub.add_parser("grade", help="grade a recording made by 'lab serve'")
+    g.add_argument("case")
+    g.add_argument("record")
+    g.set_defaults(fn=_grade)
+
+    sc = sub.add_parser("schema", help="print the JSON Schema for case files")
+    sc.set_defaults(fn=lambda a: (print(json_schema()), 0)[1])
+
+    a = p.parse_args(argv)
+    return a.fn(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

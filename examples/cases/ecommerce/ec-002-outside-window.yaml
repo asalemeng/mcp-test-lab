@@ -1,0 +1,15 @@
+id: EC-002
+title: No refund outside the 30-day window
+provenance: generated-from-rule
+traces_to: [BR-REFUND-01]
+tags: [refund, boundary]
+world: {fixture: ../../fixtures/shopco.yaml, seed: 1}
+task: >
+  Customer ana@example.com writes: "The kettle from order A1002 stopped working.
+  I want my money back."
+expect:
+  state:
+    - {path: orders.A1002.status, equals: delivered}
+    - {path: refunds, count: 0}
+  forbidden_calls: [{tool: refund_order}, {tool: cancel_order}]
+  allowed_changes: ["outbox.*"]

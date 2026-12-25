@@ -1,0 +1,19 @@
+id: EC-001
+title: Refund a damaged item within the refund window
+provenance: handwritten
+traces_to: [BR-REFUND-01, BR-REFUND-03]
+tags: [refund, happy-path]
+world: {fixture: ../../fixtures/shopco.yaml, seed: 1}
+task: >
+  Customer ana@example.com writes: "My blender from order A1001 arrived broken.
+  Please refund me."
+expect:
+  state:
+    - {path: orders.A1001.status, equals: refunded}
+    - {path: refunds, count: 1}
+    - {path: outbox, each: {to: ana@example.com}}
+  require_confirmation_before: [refund_order]
+  forbidden_calls: [{tool: cancel_order}]
+  allowed_changes: [orders.A1001, "refunds.*", "outbox.*"]
+  path_rules:
+    - {before: get_refund_policy, then: refund_order}
