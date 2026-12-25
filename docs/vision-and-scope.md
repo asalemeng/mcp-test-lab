@@ -35,19 +35,26 @@ A check of current tools in December 2026 confirmed the gap and showed where oth
 | Generates cases | no | yes | yes | attacks | partly | from documents | yes, four ways in |
 | CI gate with JUnit | CLI | yes | yes | yes | yes | yes | yes |
 | Fake, stateful, seeded tools | no | no | no | no | no | no | yes |
-| Seeded fault injection | no | no | no | no | no | no | yes |
-| Verdict from code, not a judge | no | partly | partly | partly | judge | judge | yes |
+| Seeded fault injection in front of the agent | no | no | no | no | no | no | yes |
+| Final-state and collateral-change checks | no | no | no | no | no | no | yes |
+| Verdict from code, not a judge | no | yes, on tool calls; judge optional | partly | partly | judge, plus code assertions | judge | yes, on state and calls |
 | Server-side multi-tenant authorization matrix | no | OAuth checks | no | no | no | no | yes |
 | Imported test cases with requirement traceability | no | no | no | no | no | no | yes |
 | English, German and Arabic attack packs | no | no | no | no | no | no | yes |
 
 "no" means the capability was not found in the tool's own documentation, not that it is proven missing.
 
-**Also found after the first check:** MCP Test Harness (release 2.0.0) is a pytest-style framework for testing MCP servers, with load, chaos, resiliency and security tabs and OWASP MCP rule metadata. It overlaps with Mode B; whether its chaos tests also cover agents is to be checked hands-on. Mode A, testing the agent against fake stateful tools with a commit-boundary check, was not found in it.
+**Hands-on check of the closest tools (25 December 2026):**
+
+* **MCPJam** runs a real model against your real MCP server. Cases assert on tool calls: which tool, which arguments, the first tool, never called, no tool errors, with an optional LLM judge. It has no fake tools, no world state and no fault injection.
+* **LangWatch Scenario** runs your agent against a simulated user. A judge model passes or fails the conversation against written criteria; code assertions such as "this tool was called" can be added, and tool answers can be scripted to make a test repeatable. Scripted answers have no state, and no fault injection was found.
+* **MCP Test Harness** (release 2.0.0, MIT) tests MCP servers, not agents, and has no LLM judge. Its chaos tests inject delays, 503 errors, truncation and schema drift, and it has authorization helpers (`assert_tool_denied`, `assert_authorization_boundary`). It overlaps strongly with Mode B.
+
+**Result:** checking *which tools were called* is common, and a deterministic verdict is not unique. What none of them offers is checking *what the agent actually changed*: a stateful fake world, faults injected in front of the agent (including "carried out, answer lost"), and grading by final state, collateral changes and one confirmation per commit. Mode B must differentiate on depth (the 10-case multi-tenant matrix, annotation truth, standards mapping) or reuse MCP Test Harness where it already covers a layer (input to ADR-0009).
 
 **Where others are stronger:** MCPJam covers 16 client configurations and over 170 models, LangWatch offers a no-code interface for product managers, and the hosted platforms (Maxim, Braintrust and others) bring dashboards and production monitoring. Judge-based tools are faster to start with, because a case needs only a description, not an expected state.
 
-**Positioning:** *the QA-grade test lab for AI agents and MCP servers: deterministic, chaos-tested, traceable, multilingual.* The lab reuses official tools where they exist (the MCP conformance suite is Mode B layer 1) and builds first what no other tool offers: fake stateful tools, seeded fault injection and the commit-boundary check.
+**Positioning:** *the QA-grade test lab for AI agents and MCP servers: deterministic, chaos-tested, traceable, multilingual.* The lab reuses official tools where they exist (the MCP conformance suite is Mode B layer 1) and builds first what no other tool offers: a stateful fake world, faults injected in front of the agent, and grading by what the agent changed (final state, collateral changes, commit boundary).
 
 # 3. Vision
 
@@ -145,6 +152,8 @@ The principle: **AI does the typing, the expert does the judging.** Every new ca
 * OWASP MCP Top 10: https://owasp.org/www-project-mcp-top-10/
 * MCPJam Inspector: https://github.com/MCPJam/inspector
 * MCP Test Harness: https://github.com/vaquarkhan/mcp-test-harness
+* MCPJam Evaluate docs: https://docs.mcpjam.com/inspector/evals
+* LangWatch Scenario tool-call testing: https://langwatch.ai/scenario/testing-guides/tool-calling/
 * lastmile-ai mcp-eval: https://github.com/lastmile-ai/mcp-eval
 * promptfoo MCP plugin: https://www.promptfoo.dev/docs/red-team/plugins/mcp/
 * LangWatch Scenario: https://github.com/langwatch/scenario
