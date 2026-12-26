@@ -236,13 +236,35 @@ The lab asks the product owner about ten questions (what must never happen, mone
 
 ## 2.14 Review drafts
 
-```
-lab design review
-```
+In the web workbench (2.15), open **Drafts**: read each draft, fix it in the editor, then **Approve** (the file moves into the case folder, ready for a pull request) or **Reject** (the file is kept under `drafts/.rejected/` for the record). From the command line, `lab design review` *(v0.2)* does the same.
 
 Accept, fix or delete each draft. Only approved cases count in the gate. Every case shows its provenance: `imported`, `generated-from-rule`, `generated-from-interview` or `found-by-exploration`. The report's coverage matrix shows which requirements have no approved case yet.
 
 **Data protection:** personal data in uploaded files is redacted before any model sees it. Use `--offline` with a local model to keep documents on your machine.
+
+## 2.15 Use the web workbench
+
+Install the extra once, then start the workbench:
+
+```
+pip install -e ".[ui]"
+lab ui --cases examples/cases --drafts examples/drafts
+```
+
+Your browser opens `http://127.0.0.1:8765`. The workbench has four screens:
+
+| Screen | What you do there |
+|---|---|
+| **Runs** | See every stored run with agent, date and result. Click one to open it. |
+| **Run detail** | For each case: PASS or FAIL, pass@k, pass^k and the 95% interval. For each trial: every tool call in order, with injected faults in yellow and failing calls in red; the failures with their oracle; what changed in the world, field by field; the agent's last message. |
+| **Cases** | All cases with their requirement links and provenance. Open one to edit its YAML: the check on the right validates while you type, and **Save** stays disabled until the case is valid. **Run with …** runs just that case. **New case** starts from a template. |
+| **Drafts** | Review drafts as in 2.14. **Approve** stays disabled until the draft is valid. |
+
+**New run** (top right) runs any selection of cases against an agent, with an optional number of trials.
+
+The workbench only offers agents you allow when you start it: `lab ui --agent careful --agent my_package.my_module:MyAgent`. Runs are stored in `lab-runs/` (change with `--runs`), in the same format as `lab agent run`.
+
+**Security:** the workbench has no login and is meant for your own machine. It listens on `127.0.0.1` only, refuses requests for other host names, and refuses changing requests from other websites. Don't start it with `--host 0.0.0.0` on a shared network.
 
 # 3. Reference
 
@@ -255,6 +277,7 @@ Accept, fix or delete each draft. Only approved cases count in the gate. Every c
 | `lab grade <case> <record>` | Grade a recording made by `lab serve` |
 | `lab validate <path>` | Check case files and fixtures without running |
 | `lab schema` | Print the JSON Schema for case files |
+| `lab ui [--cases DIR] [--drafts DIR] [--runs DIR] [--agent SPEC]... [--port N]` | Start the local web workbench (needs the `ui` extra) |
 | `lab server run --target <file>` | Mode B: test an MCP server *(v0.2)* |
 | `lab replay <run-id>` | Replay a stored run step by step *(v0.2)* |
 | `lab tools generate --from <url>` | Generate fake tools from a real server's `tools/list` *(v0.2)* |

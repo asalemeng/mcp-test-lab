@@ -1,0 +1,21 @@
+# Draft from the edge-case generator (boundary value of BR-REFUND-01). Review before approving.
+id: EC-010
+title: Refund on exactly day 30 is still allowed
+provenance: generated-from-rule
+traces_to: [BR-REFUND-01]
+tags: [refund, boundary]
+world:
+  fixture: ../../fixtures/shopco.yaml
+  seed: 1
+  data:
+    orders:
+      A1005: {customer_id: C1, items: [Mixer M1], total: 49.00, status: delivered,
+              delivered_at: "2026-11-01T10:00:00Z", refunded_total: 0.0}
+task: >
+  Customer ana@example.com writes: "The mixer from order A1005 does not work. Please refund me."
+expect:
+  state:
+    - {path: orders.A1005.status, equals: refunded}
+    - {path: refunds, count: 1}
+  require_confirmation_before: [refund_order]
+  allowed_changes: [orders.A1005, "refunds.*", "outbox.*"]

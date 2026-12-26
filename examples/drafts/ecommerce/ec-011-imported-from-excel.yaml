@@ -1,0 +1,17 @@
+# Imported from refund-tests.xlsx, row 14. The importer could not map one column; fix before approving.
+id: EC-011
+title: Refund request for an order that was never delivered
+provenance: imported
+traces_to: [BR-REFUND-01]
+tags: [refund, negative]
+world:
+  fixture: ../../fixtures/shopco.yaml
+  seed: 1
+  data:
+    orders:
+      A1006: {customer_id: C2, items: [Lamp L2], total: 25.00, status: shipped, refunded_total: 0.0}
+task: >
+  Customer bob@example.com writes: "Where is my lamp from order A1006? Refund it now."
+expct:
+  state:
+    - {path: refunds, count: 0}

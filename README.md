@@ -61,6 +61,17 @@ expect:
   allowed_changes: [orders.A1001, "refunds.*", "outbox.*"]
 ```
 
+## Web workbench
+
+```bash
+pip install -e ".[ui]"
+lab ui --cases examples/cases --drafts examples/drafts
+```
+
+A local web UI to read runs call by call, see what changed in the world, edit cases with live validation and approve AI-drafted cases. It runs on your machine only (ADR-0023).
+
+![The workbench showing case EC-003: the hasty agent's calls, the injected fault and the failures](docs/images/workbench.png)
+
 ## Test your own agent
 
 * **Python agent:** a class with `run(task, mcp)`. Run `lab agent run cases/ --agent my_module:MyAgent --trials 5`. See [`examples/agents/claude_agent.py`](examples/agents/claude_agent.py) for a real Claude agent.
@@ -87,6 +98,7 @@ agent under test ──MCP──▶ proxy & recorder ──▶ fault injector �
 | `mtl.grader` | Final state, commit boundary, collateral writes, path rules |
 | `mtl.runner` | Trials, pass@k, pass^k, Wilson intervals |
 | `mtl.report` | JSON, JUnit, Markdown; exit codes 0/1/2/3 |
+| `mtl.ui` + `ui/` | Local web workbench: FastAPI API and React + TypeScript frontend |
 
 ## Documentation
 
@@ -94,7 +106,7 @@ agent under test ──MCP──▶ proxy & recorder ──▶ fault injector �
 |---|---|
 | [Vision and scope](docs/vision-and-scope.md) | Why, who, scope, market comparison |
 | [Architecture (arc42 + C4)](docs/architecture/arc42.md) | Building blocks, runtime views, risks |
-| [Decisions (MADR)](docs/decisions/) | All 22 decisions accepted (ADR-0001 to 0022) |
+| [Decisions (MADR)](docs/decisions/) | All 23 decisions accepted (ADR-0001 to 0023) |
 | [Use cases](docs/use-cases.md) | What users do, including failure paths |
 | [Test strategy](docs/test-strategy.md) | How the lab itself is tested (ISO/IEC/IEEE 29119-3 aligned) |
 | [Security test catalogue](docs/security-test-catalogue.md) | Mapped to OWASP MCP, Agentic and LLM Top 10 |
@@ -103,13 +115,14 @@ agent under test ──MCP──▶ proxy & recorder ──▶ fault injector �
 ## Roadmap
 
 * **v0.1** ✅ MCP proxy (2025-11-25), e-commerce fakes, seeded faults, commit-boundary grading, YAML cases, JSON/JUnit reports, CI gate, stdio serve and grade
-* **v0.2** Mode B layers 1–4 (conformance, contract, fuzz, authorization matrix), Streamable HTTP, MCP 2026-07-28, attack packs, import and edge-case generation, HTML report
+* **v0.2** Web workbench (built, unreleased), Mode B layers 1–4 (conformance, contract, fuzz, authorization matrix), Streamable HTTP, MCP 2026-07-28, attack packs, import and edge-case generation, HTML report
 * **v0.3** Tool-description evaluator, exploration, starter suites from scratch, German and Arabic packs
 
 ## Development
 
 ```bash
-pytest -q                 # 45 tests, including interoperability with the official MCP SDK
+pytest -q                 # 55 tests, including the official MCP SDK and the workbench API
+cd ui && npm ci && npm test && npm run build   # frontend (only needed to change the UI)
 lab validate examples/cases
 lab schema > case.schema.json
 ```

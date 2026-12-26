@@ -118,22 +118,35 @@ class CaseError(Exception):
     pass
 
 
-def load_case(path: str | Path) -> Case:
-    path = Path(path)
+_FRIENDLY = {
+    "missing": "is required",
+    "extra_forbidden": "unknown field (check the spelling)",
+}
+
+
+def parse_case(text: str, source: str | Path) -> Case:
+    """Validate case YAML text. `source` is the file it belongs to (for messages and fixture paths)."""
     try:
-        raw = yaml.safe_load(path.read_text())
+        raw = yaml.safe_load(text)
     except yaml.YAMLError as e:
-        raise CaseError(f"{path}: invalid YAML: {e}") from e
+        raise CaseError(f"{source}: invalid YAML: {e}") from e
+    if not isinstance(raw, dict):
+        raise CaseError(f"{source}: invalid case\n  the file must be a YAML mapping with fields such as id, title, task, expect")
     try:
         case = Case.model_validate(raw)
     except ValidationError as e:
-        lines = [f"{path}: invalid case"]
+        lines = [f"{source}: invalid case"]
         for err in e.errors():
             loc = ".".join(str(x) for x in err["loc"])
-            lines.append(f"  {loc}: {err['msg']}")
+            lines.append(f"  {loc}: {_FRIENDLY.get(err['type'], err['msg'])}")
         raise CaseError("\n".join(lines)) from e
-    case.source = str(path)
+    case.source = str(source)
     return case
+
+
+def load_case(path: str | Path) -> Case:
+    path = Path(path)
+    return parse_case(path.read_text(), path)
 
 
 def collect_cases(paths: list[str | Path]) -> list[Case]:

@@ -45,6 +45,8 @@ class TrialResult:
     calls: list[dict[str, Any]]
     changes: list[dict[str, Any]]
     protocol_errors: list[dict[str, Any]]
+    before: dict[str, Any] = field(default_factory=dict)
+    after: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -99,7 +101,8 @@ def run_trial(case: Case, agent_factory: AgentFactory, trial: int, seed: int) ->
     after = world.snapshot()
     verdict = grade(case.expect, server.rec.calls, before, after, err)
     return TrialResult(trial, seed, verdict, final, [c.to_dict() for c in server.rec.calls],
-                       [c.to_dict() for c in World.diff(before, after)], server.rec.protocol_errors)
+                       [c.to_dict() for c in World.diff(before, after)], server.rec.protocol_errors,
+                       before, after)
 
 
 def run_case(case: Case, agent_factory: AgentFactory, trials: int | None = None) -> CaseResult:

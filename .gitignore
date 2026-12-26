@@ -5,3 +5,6 @@ lab-results/
 lab-record.json
 .env
 *.patch
+ui/node_modules/
+lab-runs/
+ui/*.tsbuildinfo

@@ -72,6 +72,17 @@ def _grade(a: argparse.Namespace) -> int:
     return report.EXIT_PASS if v.passed else report.EXIT_FAIL
 
 
+def _ui(a: argparse.Namespace) -> int:
+    try:
+        from mtl.ui.server import Settings, serve
+    except ImportError:
+        print('error: the workbench needs extra packages: pip install "mcp-test-lab[ui]"', file=sys.stderr)
+        return report.EXIT_CONFIG
+    agents = a.agent or ["careful", "hasty"]
+    serve(Settings(Path(a.cases), Path(a.runs), Path(a.drafts), agents), a.host, a.port, not a.no_browser)
+    return report.EXIT_PASS
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="lab", description="MCP test lab " + __version__)
     p.add_argument("--version", action="version", version=__version__)
@@ -101,6 +112,16 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("case")
     g.add_argument("record")
     g.set_defaults(fn=_grade)
+
+    u = sub.add_parser("ui", help="start the local web workbench (needs the 'ui' extra)")
+    u.add_argument("--cases", default="cases", help="case folder")
+    u.add_argument("--runs", default="lab-runs", help="folder for stored runs")
+    u.add_argument("--drafts", default="drafts", help="folder of drafts waiting for review")
+    u.add_argument("--agent", action="append", help="agent the UI may run (repeat); default: careful, hasty")
+    u.add_argument("--host", default="127.0.0.1")
+    u.add_argument("--port", type=int, default=8765)
+    u.add_argument("--no-browser", action="store_true")
+    u.set_defaults(fn=_ui)
 
     sc = sub.add_parser("schema", help="print the JSON Schema for case files")
     sc.set_defaults(fn=lambda a: (print(json_schema()), 0)[1])

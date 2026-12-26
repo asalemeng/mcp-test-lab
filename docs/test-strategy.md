@@ -117,6 +117,20 @@ Mode B, the black-box adapter, German and Arabic packs and the description evalu
 | TC-D-08 | Every case carries a provenance label and a requirement link; the coverage matrix lists untested requirements | Contract | F-18 |
 | TC-D-09 | Planted personal data (names, IBANs, e-mail addresses) never reaches the model client | Security | F-19 |
 
+## 3.3b Test conditions for the web workbench (ADR-0023)
+
+| ID | Test condition | Technique | Where |
+|---|---|---|---|
+| TC-UI-01 | Every API endpoint returns the documented result for valid input | Equivalence partitioning | `tests/test_ui_api.py` |
+| TC-UI-02 | Invalid YAML, unknown fields and duplicate IDs are refused on save; nothing is written | Negative | `tests/test_ui_api.py` |
+| TC-UI-03 | File names with `..`, separators or a leading dot are refused (path traversal) | Security | `tests/test_ui_api.py` |
+| TC-UI-04 | Requests with a foreign `Host` header are refused (DNS rebinding) | Security | `tests/test_ui_api.py` |
+| TC-UI-05 | Changing requests without `X-Lab-Client` are refused (cross-site requests) | Security | `tests/test_ui_api.py` |
+| TC-UI-06 | Only agents allowed at start can be run from the page | Security | `tests/test_ui_api.py` |
+| TC-UI-07 | A run started in the page writes the same `run.json` as the CLI | Contract | `tests/test_ui_api.py` |
+| TC-UI-08 | The timeline marks injected faults and failing calls | Component test | `ui/src/Timeline.test.tsx` |
+| TC-UI-09 | Every screen works in a real browser: start a run, read a trace, edit a case, approve a draft; no console errors; phone width readable | End-to-end | browser test before each release |
+
 ## 3.4 Schedule and responsibilities
 
 | Activity | Owner | When |

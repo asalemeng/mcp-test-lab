@@ -1,7 +1,7 @@
 # MCP test lab: architecture documentation
 
 > Structure: [arc42](https://arc42.org) (12 sections), diagrams in the [C4](https://c4model.com) style, decisions as [MADR 4.0.0](https://adr.github.io/madr) records in [`docs/decisions/`](../decisions/).
-> Status: **draft 0.6, v0.1 released** (25 Dec 2026). Sections marked *open* wait for a pending decision.
+> Status: **draft 0.7, v0.1 released, workbench built** (25 Dec 2026). Sections marked *open* wait for a pending decision.
 > Owner and decision-maker: Ahmed Salem.
 
 ---
@@ -257,7 +257,8 @@ The Python package is called `mtl`. Each component has one job and talks to the 
 | **Grader** | `mtl.grader` | Deterministic oracles: final state, commit boundary, collateral writes, path rules (ADR-0004). |
 | **Runner** | `mtl.runner` | Runs each case for k trials with derived seeds; computes pass@k, pass^k and Wilson intervals. |
 | **Reporter** | `mtl.report` | JSON run record, JUnit XML and a Markdown summary; exit codes 0, 1, 2, 3. |
-| **CLI** | `mtl.cli` | `lab agent run`, `lab serve`, `lab grade`, `lab validate`, `lab schema`. |
+| **CLI** | `mtl.cli` | `lab agent run`, `lab serve`, `lab grade`, `lab validate`, `lab schema`, `lab ui`. |
+| **Workbench** | `mtl.ui` + `ui/` | Local web UI (ADR-0023): FastAPI API over the same loader, runner and reporter; React + TypeScript frontend shipped inside the package. |
 
 ---
 
@@ -404,6 +405,7 @@ flowchart TD
 | [0020](../decisions/0020-project-name.md) | Keep the name "MCP test lab" (package mcp-test-lab) | accepted |
 | [0021](../decisions/0021-test-design-inputs-and-generation.md) | Test design inputs and generation (four ways in, human approval) | accepted |
 | [0022](../decisions/0022-sector-packs.md) | Sector packs as versioned, data-only extensions | accepted |
+| [0023](../decisions/0023-web-workbench.md) | A local web workbench in React + TypeScript, served by the lab | accepted |
 
 ---
 
