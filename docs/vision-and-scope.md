@@ -118,7 +118,7 @@ The principle: **AI does the typing, the expert does the judging.** Every new ca
 | Release | Content |
 |---|---|
 | v0.1 | Core (MCP proxy for 2025-11-25, run store, JSON and JUnit reports, CI gate); Mode A with harness adapter; fake e-commerce tools (orders, refunds, customer email); seeded fault plans; commit-boundary grading; YAML cases |
-| v0.2 | Mode B layers 1 to 4 (conformance, contract, fuzz, authorization); Mode A black-box adapter; Import and Edge-case generation; review queue; e-commerce and banking packs |
+| v0.2 | Mode B layers 1 to 4 (conformance, contract, fuzz, authorization); Mode A black-box adapter; Import and Edge-case generation; review queue; e-commerce and healthcare packs |
 | v0.3 | Tool-description evaluator; Explore and Create-from-scratch; German and Arabic packs; documentation website |
 
 # 8. Success criteria

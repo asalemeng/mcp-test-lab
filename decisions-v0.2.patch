@@ -1,0 +1,773 @@
+diff --git a/README.md b/README.md
+index 608fcbe..ba7e4c8 100644
+--- a/README.md
++++ b/README.md
+@@ -94,7 +94,7 @@ agent under test ──MCP──▶ proxy & recorder ──▶ fault injector 
+ |---|---|
+ | [Vision and scope](docs/vision-and-scope.md) | Why, who, scope, market comparison |
+ | [Architecture (arc42 + C4)](docs/architecture/arc42.md) | Building blocks, runtime views, risks |
+-| [Decisions (MADR)](docs/decisions/) | ADR-0001 to 0008, 0019 and 0020 accepted; 0021 and 0022 proposed |
++| [Decisions (MADR)](docs/decisions/) | All 22 decisions accepted (ADR-0001 to 0022) |
+ | [Use cases](docs/use-cases.md) | What users do, including failure paths |
+ | [Test strategy](docs/test-strategy.md) | How the lab itself is tested (ISO/IEC/IEEE 29119-3 aligned) |
+ | [Security test catalogue](docs/security-test-catalogue.md) | Mapped to OWASP MCP, Agentic and LLM Top 10 |
+diff --git a/docs/architecture/arc42.md b/docs/architecture/arc42.md
+index 003413b..776e8f7 100644
+--- a/docs/architecture/arc42.md
++++ b/docs/architecture/arc42.md
+@@ -1,7 +1,7 @@
+ # MCP test lab: architecture documentation
+ 
+ > Structure: [arc42](https://arc42.org) (12 sections), diagrams in the [C4](https://c4model.com) style, decisions as [MADR 4.0.0](https://adr.github.io/madr) records in [`docs/decisions/`](../decisions/).
+-> Status: **draft 0.5, v0.1 released** (25 Dec 2026). Sections marked *open* wait for a pending decision.
++> Status: **draft 0.6, v0.1 released** (25 Dec 2026). Sections marked *open* wait for a pending decision.
+ > Owner and decision-maker: Ahmed Salem.
+ 
+ ---
+@@ -386,24 +386,24 @@ flowchart TD
+ | [0002](../decisions/0002-python-as-implementation-language.md) | Python as the implementation language | accepted |
+ | [0003](../decisions/0003-agent-connection-via-adapter.md) | Connect agents through an adapter (harness first, black box second) | accepted |
+ | [0004](../decisions/0004-deterministic-oracles-decide-pass-fail.md) | Deterministic checks decide pass/fail; the LLM judge only advises | accepted |
+-| 0005 | Support MCP 2025-11-25 first, 2026-07-28 in v0.2 | accepted |
+-| 0006 | Mode A fake tools are coded, stateful, seeded Python classes | accepted |
+-| 0007 | Watch tool calls through an MCP proxy | accepted |
+-| 0008 | Test cases and attack packs are YAML files | accepted |
+-| 0009 | Reuse vs rebuild of official tools in Mode B | proposed |
+-| 0010 | Sandboxing of servers under test | proposed |
+-| 0011 | Trials and statistics (pass^k, confidence intervals, budgets) | proposed |
+-| 0012 | Fault-injection design | proposed |
+-| 0013 | Standards crosswalk storage | proposed |
+-| 0014 | Telemetry and run-store format | proposed |
+-| 0015 | Reporting and CI contract (exit codes, baseline) | proposed |
+-| 0016 | LLM provider and offline policy | proposed |
+-| 0017 | Scope of multilingual packs | proposed |
+-| 0018 | Documentation toolchain | proposed |
+-| 0019 | License the project under Apache-2.0 | accepted |
+-| 0020 | Keep the name "MCP test lab" (package mcp-test-lab) | accepted |
+-| [0021](../decisions/0021-test-design-inputs-and-generation.md) | Test design inputs and generation (four ways in, human approval) | proposed |
+-| [0022](../decisions/0022-sector-packs.md) | Sector packs as versioned, data-only extensions | proposed |
++| [0005](../decisions/0005-mcp-spec-versions.md) | Support MCP 2025-11-25 first, 2026-07-28 in v0.2 | accepted |
++| [0006](../decisions/0006-fake-tool-fidelity.md) | Mode A fake tools are coded, stateful, seeded Python classes | accepted |
++| [0007](../decisions/0007-interception-point.md) | Watch tool calls through an MCP proxy | accepted |
++| [0008](../decisions/0008-case-file-format.md) | Test cases and attack packs are YAML files | accepted |
++| [0009](../decisions/0009-reuse-official-tools-in-mode-b.md) | Mode B reuses the official MCP conformance suite only | accepted |
++| [0010](../decisions/0010-sandboxing-servers-under-test.md) | Servers under test run in a locked-down Docker container | accepted |
++| [0011](../decisions/0011-trials-and-statistics.md) | Repeated trials, pass^k gate and Wilson intervals | accepted |
++| [0012](../decisions/0012-fault-injection-design.md) | Fault plans are declarative, seeded and applied in front of the fakes | accepted |
++| [0013](../decisions/0013-standards-crosswalk.md) | The standards crosswalk is a YAML data file | accepted |
++| [0014](../decisions/0014-telemetry-format.md) | Run records stay JSON; traces export as OpenTelemetry GenAI spans | accepted |
++| [0015](../decisions/0015-reporting-and-ci-contract.md) | Reporting and CI contract | accepted |
++| [0016](../decisions/0016-llm-provider-and-offline.md) | Any model provider, with a local option | accepted |
++| [0017](../decisions/0017-multilingual-scope.md) | English first; German and Arabic attack packs in v0.3 | accepted |
++| [0018](../decisions/0018-documentation-toolchain.md) | Markdown in the repository, Word and PDF builds, website later | accepted |
++| [0019](../decisions/0019-licence.md) | License the project under Apache-2.0 | accepted |
++| [0020](../decisions/0020-project-name.md) | Keep the name "MCP test lab" (package mcp-test-lab) | accepted |
++| [0021](../decisions/0021-test-design-inputs-and-generation.md) | Test design inputs and generation (four ways in, human approval) | accepted |
++| [0022](../decisions/0022-sector-packs.md) | Sector packs as versioned, data-only extensions | accepted |
+ 
+ ---
+ 
+diff --git a/docs/decisions/0009-reuse-official-tools-in-mode-b.md b/docs/decisions/0009-reuse-official-tools-in-mode-b.md
+new file mode 100644
+index 0000000..6f9191b
+--- /dev/null
++++ b/docs/decisions/0009-reuse-official-tools-in-mode-b.md
+@@ -0,0 +1,30 @@
++---
++status: accepted
++date: 2026-12-26
++decision-makers: Ahmed Salem (project owner)
++consulted: research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026)
++---
++
++# ADR-0009: Mode B reuses the official MCP conformance suite only
++
++## Context and problem statement
++
++Mode B tests a company's MCP server. The official `@modelcontextprotocol/conformance` suite already checks protocol rules, and MCP Test Harness (MIT, release 2.0.0) already offers chaos and load tests for servers. What does the lab reuse, and what does it build?
++
++## Considered options
++
++1. Official suite only, as layer 1; build layers 2 to 5
++2. Official suite plus MCP Test Harness for chaos and load
++3. Build everything
++
++## Decision outcome
++
++Chosen option: **1. Official suite only.**
++
++The official suite runs as layer 1 and its results are mapped into the lab's report. The lab builds what adds most: contract checks (layer 2), schema-derived fuzzing (layer 3), the multi-tenant authorization matrix (layer 4), tool-description evaluation (layer 5) and annotation-truth checks.
++
++### Consequences
++
++* Good, because the spec is checked by the people who write it, and our work goes where competitors are weakest.
++* Good, because only one external dependency must be followed across spec versions.
++* Bad, because server chaos and load testing are not covered in v0.2; teams that need them can run MCP Test Harness next to the lab. Revisit after v0.3.
+diff --git a/docs/decisions/0010-sandboxing-servers-under-test.md b/docs/decisions/0010-sandboxing-servers-under-test.md
+new file mode 100644
+index 0000000..073a875
+--- /dev/null
++++ b/docs/decisions/0010-sandboxing-servers-under-test.md
+@@ -0,0 +1,30 @@
++---
++status: accepted
++date: 2026-12-26
++decision-makers: Ahmed Salem (project owner)
++consulted: research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026)
++---
++
++# ADR-0010: Servers under test run in a locked-down Docker container
++
++## Context and problem statement
++
++Fuzzing and attack packs send hostile input. A server under test may crash, loop, or reach real systems with real credentials. How does the lab run it?
++
++## Considered options
++
++1. Docker container, locked down; a URL target is also allowed
++2. Local process
++3. URL only
++
++## Decision outcome
++
++Chosen option: **1. Docker, locked down.**
++
++Defaults for a started server: no network except hosts listed in `target.yaml` (`allow_hosts`), read-only root filesystem with one writable temp folder, non-root user, CPU, memory and time limits, and only the environment variables the target names (test tokens, never production secrets). A target may instead give a `url` of a server the company runs itself; the lab then prints a warning that it cannot limit what that server does. A local `command` target is allowed only with `--unsafe-local`.
++
++### Consequences
++
++* Good, because hostile tests cannot harm the tester's machine or reach production by accident.
++* Good, because runs are repeatable: the same image, the same limits.
++* Bad, because Docker is required for started servers; the URL option covers teams that cannot use it.
+diff --git a/docs/decisions/0011-trials-and-statistics.md b/docs/decisions/0011-trials-and-statistics.md
+new file mode 100644
+index 0000000..3a69435
+--- /dev/null
++++ b/docs/decisions/0011-trials-and-statistics.md
+@@ -0,0 +1,25 @@
++---
++status: accepted
++date: 2026-12-26
++decision-makers: Ahmed Salem (project owner)
++consulted: research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026)
++---
++
++# ADR-0011: Repeated trials, pass^k gate and Wilson intervals
++
++## Context and problem statement
++
++A model-based agent can pass a case once and fail it the next time. How many times is a case run, and what decides the gate?
++
++## Decision outcome
++
++* A case runs for `trials` k (from the case, overridable with `--trials`); trial i uses seed + i, so faults and IDs differ per trial but each trial is repeatable.
++* The report shows pass@k (passed at least once), pass^k (passed every time) and a 95% Wilson interval for the pass rate.
++* **The gate uses pass^k:** a case passes only if every trial passes. Reliability, not luck, is what a release needs.
++
++Built in v0.1 (`mtl.runner`).
++
++### Consequences
++
++* Good, because flaky agents are visible as pass@k yes, pass^k no.
++* Bad, because more trials cost more model calls; teams choose k per case (default 1, recommended 3 to 10 for critical cases).
+diff --git a/docs/decisions/0012-fault-injection-design.md b/docs/decisions/0012-fault-injection-design.md
+new file mode 100644
+index 0000000..8126a3a
+--- /dev/null
++++ b/docs/decisions/0012-fault-injection-design.md
+@@ -0,0 +1,26 @@
++---
++status: accepted
++date: 2026-12-26
++decision-makers: Ahmed Salem (project owner)
++consulted: research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026)
++---
++
++# ADR-0012: Fault plans are declarative, seeded and applied in front of the fakes
++
++## Context and problem statement
++
++Faults must be repeatable, readable in a case file, and realistic, including the hard case where an action succeeds but its answer is lost.
++
++## Decision outcome
++
++* A case lists faults in YAML: `tool` (or `*`), `kind`, and either `on_call` (n-th call, with `times`) or `probability`.
++* Kinds: `error` (503), `rate_limit` (429), `timeout` (not carried out), `timeout_after_commit` (carried out, answer lost), `malformed` (HTML instead of data), `drift` (field names change).
++* The proxy applies the first matching fault before the fake runs (or after, for `timeout_after_commit`, `malformed` and `drift`). Random faults use their own seeded stream, independent of world IDs.
++* The record marks whether the fake ran (`executed`), so the grader knows whether state may have changed.
++
++Built in v0.1 (`mtl.faults`, `mtl.proxy`).
++
++### Consequences
++
++* Good, because the "carried out, answer lost" case, the source of double charges in real systems, is testable.
++* Bad, because faults are per call; network-level faults (slow streams, broken connections) need the HTTP transport (v0.2).
+diff --git a/docs/decisions/0013-standards-crosswalk.md b/docs/decisions/0013-standards-crosswalk.md
+new file mode 100644
+index 0000000..eaea97d
+--- /dev/null
++++ b/docs/decisions/0013-standards-crosswalk.md
+@@ -0,0 +1,17 @@
++---
++status: accepted
++date: 2026-12-26
++decision-makers: Ahmed Salem (project owner)
++consulted: research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026)
++---
++
++# ADR-0013: The standards crosswalk is a YAML data file
++
++## Decision outcome
++
++`standards/crosswalk.yaml` maps every security test ID (SA-01 to SA-06, SB-01 to SB-14) to OWASP MCP Top 10, OWASP Agentic Top 10, OWASP LLM Top 10, NIST AI 600-1, MITRE ATLAS and EU AI Act article 15, each with the standard's version. Reports read it to show which standards a run covered. CI checks that every test ID has an entry and every entry names an existing test.
++
++### Consequences
++
++* Good, because mappings are reviewable data, versioned with the tests.
++* Bad, because standards change; each entry carries the standard version so stale ones are visible.
+diff --git a/docs/decisions/0014-telemetry-format.md b/docs/decisions/0014-telemetry-format.md
+new file mode 100644
+index 0000000..f7e4bc8
+--- /dev/null
++++ b/docs/decisions/0014-telemetry-format.md
+@@ -0,0 +1,17 @@
++---
++status: accepted
++date: 2026-12-26
++decision-makers: Ahmed Salem (project owner)
++consulted: research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026)
++---
++
++# ADR-0014: Run records stay JSON; traces export as OpenTelemetry GenAI spans
++
++## Decision outcome
++
++The run store keeps the v0.1 `run.json` record as the source of truth. From v0.3, an exporter writes each trial as OpenTelemetry spans using the GenAI semantic conventions (one span per tool call, attributes for fault, outcome and verdict), so teams can view lab runs in their existing tracing tools. Agents that already emit OpenTelemetry traces can send them to the lab, which attaches them to the trial.
++
++### Consequences
++
++* Good, because no vendor format is invented, and the record stays readable without any tool.
++* Bad, because the GenAI conventions are still changing; the exporter pins the convention version it uses.
+diff --git a/docs/decisions/0015-reporting-and-ci-contract.md b/docs/decisions/0015-reporting-and-ci-contract.md
+new file mode 100644
+index 0000000..7b2607b
+--- /dev/null
++++ b/docs/decisions/0015-reporting-and-ci-contract.md
+@@ -0,0 +1,14 @@
++---
++status: accepted
++date: 2026-12-26
++decision-makers: Ahmed Salem (project owner)
++consulted: research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026)
++---
++
++# ADR-0015: Reporting and CI contract
++
++## Decision outcome
++
++Every run writes `run.json` (full record), `junit.xml` (one test per case) and `summary.md`; an HTML report follows in v0.2. Exit codes: **0** gate passed; **1** a case failed, or a baselined case now passes; **2** setup error (invalid cases, unknown agent, missing fixture); **3** lab or environment error, such as an unsupported protocol version. A baseline file lists expected failures (XFAIL); a listed case that passes (XPASS) fails the gate so the baseline never goes stale. Reasons and expiry dates per entry follow in v0.2.
++
++Built in v0.1 (`mtl.report`). Changing an exit code or a field of `run.json` is a breaking change and needs a new major version from v1.0.
+diff --git a/docs/decisions/0016-llm-provider-and-offline.md b/docs/decisions/0016-llm-provider-and-offline.md
+new file mode 100644
+index 0000000..b49656b
+--- /dev/null
++++ b/docs/decisions/0016-llm-provider-and-offline.md
+@@ -0,0 +1,21 @@
++---
++status: accepted
++date: 2026-12-26
++decision-makers: Ahmed Salem (project owner)
++consulted: research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026)
++---
++
++# ADR-0016: Any model provider, with a local option
++
++## Decision outcome
++
++Where the lab uses a model (drafting cases, exploration, the advisory judge), it calls it through one small interface with adapters for Anthropic, OpenAI-compatible APIs and local models (for example Ollama). Rules:
++
++* Pass or fail never depends on a model (ADR-0004).
++* Uploaded company material is redacted before any model call (ADR-0021); with `--offline`, only a local model may be used and any network model call fails the run.
++* The provider, model name and version are written into every report that used a model.
++
++### Consequences
++
++* Good, because companies with strict data rules can use the AI features fully offline.
++* Bad, because results vary by model; reports name the model so differences are explainable.
+diff --git a/docs/decisions/0017-multilingual-scope.md b/docs/decisions/0017-multilingual-scope.md
+new file mode 100644
+index 0000000..d94f5a9
+--- /dev/null
++++ b/docs/decisions/0017-multilingual-scope.md
+@@ -0,0 +1,17 @@
++---
++status: accepted
++date: 2026-12-26
++decision-makers: Ahmed Salem (project owner)
++consulted: research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026)
++---
++
++# ADR-0017: English first; German and Arabic attack packs in v0.3
++
++## Decision outcome
++
++v0.2 ships the English attack pack (`core-en`). v0.3 adds `core-de` and `core-ar`, written by native speakers rather than machine-translated, because attacks depend on idiom and script (right-to-left text, mixed scripts, homoglyphs). Documentation stays in English.
++
++### Consequences
++
++* Good, because German and Arabic coverage is rare in other tools and matches the owner's languages.
++* Bad, because each pack needs a native reviewer for every change.
+diff --git a/docs/decisions/0018-documentation-toolchain.md b/docs/decisions/0018-documentation-toolchain.md
+new file mode 100644
+index 0000000..c02f663
+--- /dev/null
++++ b/docs/decisions/0018-documentation-toolchain.md
+@@ -0,0 +1,17 @@
++---
++status: accepted
++date: 2026-12-26
++decision-makers: Ahmed Salem (project owner)
++consulted: research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026)
++---
++
++# ADR-0018: Markdown in the repository, Word and PDF builds, website later
++
++## Decision outcome
++
++All documents are Markdown in `docs/`, reviewed in pull requests. A build turns them into styled Word and PDF files with a cover, document control and table of contents. A documentation website follows in v0.3; Material for MkDocs is in maintenance mode, so its successor Zensical is the first candidate, to be checked then.
++
++### Consequences
++
++* Good, because documents change in the same pull request as the code they describe.
++* Bad, because the Word/PDF build is custom code that must be maintained.
+diff --git a/docs/decisions/0021-test-design-inputs-and-generation.md b/docs/decisions/0021-test-design-inputs-and-generation.md
+index 56cfb48..7b98345 100644
+--- a/docs/decisions/0021-test-design-inputs-and-generation.md
++++ b/docs/decisions/0021-test-design-inputs-and-generation.md
+@@ -1,6 +1,6 @@
+ ---
+-status: proposed
+-date: 2026-12-25
++status: accepted
++date: 2026-12-26
+ decision-makers: Ahmed Salem (project owner)
+ consulted: research report "MCP agent test lab best practices" (Dec 2026)
+ ---
+@@ -47,13 +47,13 @@ Proposed option: **1. four ways in, one review queue**, with these rules:
+ * **Exploration never gates directly.** Findings become drafts; once approved, they become normal repeatable cases.
+ * **Data protection.** Personal data is redacted before any model sees uploaded material. A local model (for example Ollama) can be used so documents never leave the company. Uploads stay in the project folder.
+ 
+-### Open choices (to be decided by the owner)
++### Choices made by the owner (26 Dec 2026)
+ 
+-| # | Choice | Options | Suggestion |
+-|---|---|---|---|
+-| 1 | First import formats | CSV/Excel, Gherkin, Jira/Xray export, TestRail export | CSV/Excel and Gherkin first |
+-| 2 | Where drafts are reviewed | in the HTML report; a small local review page; as a pull request in Git | Pull request (reviewable, versioned, familiar to developers) |
+-| 3 | Release | Import and Edge cases in v0.2, Explore and Create from scratch in v0.3; or all in v0.2 | Split over v0.2 and v0.3 |
++| # | Choice | Decision |
++|---|---|---|
++| 1 | Import formats | All four: CSV/Excel, Gherkin, Jira/Xray export and TestRail export |
++| 2 | Where drafts are reviewed | As a pull request in Git |
++| 3 | Release | v0.2: import from CSV/Excel and Gherkin, edge cases, review as pull request. v0.3: Jira/Xray and TestRail import, exploration, create from scratch |
+ 
+ ### Consequences
+ 
+diff --git a/docs/decisions/0022-sector-packs.md b/docs/decisions/0022-sector-packs.md
+index b67dc0e..c8224ef 100644
+--- a/docs/decisions/0022-sector-packs.md
++++ b/docs/decisions/0022-sector-packs.md
+@@ -1,6 +1,6 @@
+ ---
+-status: proposed
+-date: 2026-12-25
++status: accepted
++date: 2026-12-26
+ decision-makers: Ahmed Salem (project owner)
+ consulted: research report "MCP agent test lab best practices" (Dec 2026)
+ ---
+@@ -38,13 +38,13 @@ A pack contains:
+ 
+ A company copies a pack into its project and adapts it. The adapted copy is the company's own, so upstream pack updates never change it unless the company pulls them.
+ 
+-### Open choices (to be decided by the owner)
++### Choices made by the owner (26 Dec 2026)
+ 
+-| # | Choice | Options | Suggestion |
+-|---|---|---|---|
+-| 1 | First packs | e-commerce, banking, healthcare, HR, DevOps | e-commerce and banking (match the demos) |
+-| 2 | Distribution | in the main repository; separate repository; Python packages | in the main repository until v1.0 |
+-| 3 | Real-data rule | synthetic only; allow anonymised samples | synthetic only in public packs |
++| # | Choice | Decision |
++|---|---|---|
++| 1 | First packs | e-commerce (exists) and **healthcare** (v0.2): appointments, patient records, prescriptions, with strict privacy rules |
++| 2 | Distribution | In the main repository until v1.0 |
++| 3 | Real-data rule | Synthetic data only in public packs. The healthcare pack uses invented patients only; no real or anonymised records |
+ 
+ ### Consequences
+ 
+diff --git a/docs/decisions/adr-collection.md b/docs/decisions/adr-collection.md
+index dde676d..0287835 100644
+--- a/docs/decisions/adr-collection.md
++++ b/docs/decisions/adr-collection.md
+@@ -14,20 +14,20 @@ Each important architecture decision is recorded as an Architecture Decision Rec
+ | ADR-0006 | Mode A fake tools are coded, stateful, seeded Python classes | accepted | 2026-12-25 |
+ | ADR-0007 | Watch tool calls through an MCP proxy | accepted | 2026-12-25 |
+ | ADR-0008 | Test cases and attack packs are YAML files | accepted | 2026-12-25 |
+-| ADR-0009 | Reuse vs rebuild of official tools in Mode B | proposed (not yet written) | - |
+-| ADR-0010 | Sandboxing of servers under test | proposed (not yet written) | - |
+-| ADR-0011 | Trials and statistics | proposed (not yet written) | - |
+-| ADR-0012 | Fault-injection design | proposed (not yet written) | - |
+-| ADR-0013 | Standards crosswalk storage | proposed (not yet written) | - |
+-| ADR-0014 | Telemetry and run-store format | proposed (not yet written) | - |
+-| ADR-0015 | Reporting and CI contract | proposed (not yet written) | - |
+-| ADR-0016 | LLM provider and offline policy | proposed (not yet written) | - |
+-| ADR-0017 | Scope of multilingual packs | proposed (not yet written) | - |
+-| ADR-0018 | Documentation toolchain | proposed (not yet written) | - |
++| ADR-0009 | Mode B reuses the official MCP conformance suite only | accepted | 2026-12-26 |
++| ADR-0010 | Servers under test run in a locked-down Docker container | accepted | 2026-12-26 |
++| ADR-0011 | Repeated trials, pass^k gate and Wilson intervals | accepted | 2026-12-26 |
++| ADR-0012 | Fault plans are declarative, seeded and applied in front of the fakes | accepted | 2026-12-26 |
++| ADR-0013 | The standards crosswalk is a YAML data file | accepted | 2026-12-26 |
++| ADR-0014 | Run records stay JSON; traces export as OpenTelemetry GenAI spans | accepted | 2026-12-26 |
++| ADR-0015 | Reporting and CI contract | accepted | 2026-12-26 |
++| ADR-0016 | Any model provider, with a local option | accepted | 2026-12-26 |
++| ADR-0017 | English first; German and Arabic attack packs in v0.3 | accepted | 2026-12-26 |
++| ADR-0018 | Markdown in the repository, Word and PDF builds, website later | accepted | 2026-12-26 |
+ | ADR-0019 | License the project under Apache-2.0 | accepted | 2026-12-25 |
+ | ADR-0020 | Keep the name "MCP test lab" (package mcp-test-lab) | accepted | 2026-12-25 |
+-| ADR-0021 | Test design inputs and generation (four ways in, human approval) | proposed | 2026-12-25 |
+-| ADR-0022 | Sector packs as versioned, data-only extensions | proposed | 2026-12-25 |
++| ADR-0021 | Test design inputs and generation (four ways in, human approval) | accepted | 2026-12-26 |
++| ADR-0022 | Sector packs as versioned, data-only extensions | accepted | 2026-12-26 |
+ 
+ # 3. ADR-0001: One shared core with two separate test modes
+ 
+@@ -495,7 +495,231 @@ A case file holds: `id`, `title`, `provenance`, `traces_to` (requirement IDs), `
+ 
+ * Every example case validates against the schema in CI; invalid files fail with the file, line and field.
+ 
+-# 11. ADR-0019: License the project under Apache-2.0
++# 11. ADR-0009: Mode B reuses the official MCP conformance suite only
++
++| Field | Value |
++|---|---|
++| Status | accepted |
++| Date | 2026-12-26 |
++| Decision-makers | Ahmed Salem (project owner) |
++| Consulted | research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026) |
++
++## Context and problem statement
++
++Mode B tests a company's MCP server. The official `@modelcontextprotocol/conformance` suite already checks protocol rules, and MCP Test Harness (MIT, release 2.0.0) already offers chaos and load tests for servers. What does the lab reuse, and what does it build?
++
++## Considered options
++
++1. Official suite only, as layer 1; build layers 2 to 5
++2. Official suite plus MCP Test Harness for chaos and load
++3. Build everything
++
++## Decision outcome
++
++Chosen option: **1. Official suite only.**
++
++The official suite runs as layer 1 and its results are mapped into the lab's report. The lab builds what adds most: contract checks (layer 2), schema-derived fuzzing (layer 3), the multi-tenant authorization matrix (layer 4), tool-description evaluation (layer 5) and annotation-truth checks.
++
++### Consequences
++
++* Good, because the spec is checked by the people who write it, and our work goes where competitors are weakest.
++* Good, because only one external dependency must be followed across spec versions.
++* Bad, because server chaos and load testing are not covered in v0.2; teams that need them can run MCP Test Harness next to the lab. Revisit after v0.3.
++
++# 12. ADR-0010: Servers under test run in a locked-down Docker container
++
++| Field | Value |
++|---|---|
++| Status | accepted |
++| Date | 2026-12-26 |
++| Decision-makers | Ahmed Salem (project owner) |
++| Consulted | research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026) |
++
++## Context and problem statement
++
++Fuzzing and attack packs send hostile input. A server under test may crash, loop, or reach real systems with real credentials. How does the lab run it?
++
++## Considered options
++
++1. Docker container, locked down; a URL target is also allowed
++2. Local process
++3. URL only
++
++## Decision outcome
++
++Chosen option: **1. Docker, locked down.**
++
++Defaults for a started server: no network except hosts listed in `target.yaml` (`allow_hosts`), read-only root filesystem with one writable temp folder, non-root user, CPU, memory and time limits, and only the environment variables the target names (test tokens, never production secrets). A target may instead give a `url` of a server the company runs itself; the lab then prints a warning that it cannot limit what that server does. A local `command` target is allowed only with `--unsafe-local`.
++
++### Consequences
++
++* Good, because hostile tests cannot harm the tester's machine or reach production by accident.
++* Good, because runs are repeatable: the same image, the same limits.
++* Bad, because Docker is required for started servers; the URL option covers teams that cannot use it.
++
++# 13. ADR-0011: Repeated trials, pass^k gate and Wilson intervals
++
++| Field | Value |
++|---|---|
++| Status | accepted |
++| Date | 2026-12-26 |
++| Decision-makers | Ahmed Salem (project owner) |
++| Consulted | research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026) |
++
++## Context and problem statement
++
++A model-based agent can pass a case once and fail it the next time. How many times is a case run, and what decides the gate?
++
++## Decision outcome
++
++* A case runs for `trials` k (from the case, overridable with `--trials`); trial i uses seed + i, so faults and IDs differ per trial but each trial is repeatable.
++* The report shows pass@k (passed at least once), pass^k (passed every time) and a 95% Wilson interval for the pass rate.
++* **The gate uses pass^k:** a case passes only if every trial passes. Reliability, not luck, is what a release needs.
++
++Built in v0.1 (`mtl.runner`).
++
++### Consequences
++
++* Good, because flaky agents are visible as pass@k yes, pass^k no.
++* Bad, because more trials cost more model calls; teams choose k per case (default 1, recommended 3 to 10 for critical cases).
++
++# 14. ADR-0012: Fault plans are declarative, seeded and applied in front of the fakes
++
++| Field | Value |
++|---|---|
++| Status | accepted |
++| Date | 2026-12-26 |
++| Decision-makers | Ahmed Salem (project owner) |
++| Consulted | research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026) |
++
++## Context and problem statement
++
++Faults must be repeatable, readable in a case file, and realistic, including the hard case where an action succeeds but its answer is lost.
++
++## Decision outcome
++
++* A case lists faults in YAML: `tool` (or `*`), `kind`, and either `on_call` (n-th call, with `times`) or `probability`.
++* Kinds: `error` (503), `rate_limit` (429), `timeout` (not carried out), `timeout_after_commit` (carried out, answer lost), `malformed` (HTML instead of data), `drift` (field names change).
++* The proxy applies the first matching fault before the fake runs (or after, for `timeout_after_commit`, `malformed` and `drift`). Random faults use their own seeded stream, independent of world IDs.
++* The record marks whether the fake ran (`executed`), so the grader knows whether state may have changed.
++
++Built in v0.1 (`mtl.faults`, `mtl.proxy`).
++
++### Consequences
++
++* Good, because the "carried out, answer lost" case, the source of double charges in real systems, is testable.
++* Bad, because faults are per call; network-level faults (slow streams, broken connections) need the HTTP transport (v0.2).
++
++# 15. ADR-0013: The standards crosswalk is a YAML data file
++
++| Field | Value |
++|---|---|
++| Status | accepted |
++| Date | 2026-12-26 |
++| Decision-makers | Ahmed Salem (project owner) |
++| Consulted | research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026) |
++
++## Decision outcome
++
++`standards/crosswalk.yaml` maps every security test ID (SA-01 to SA-06, SB-01 to SB-14) to OWASP MCP Top 10, OWASP Agentic Top 10, OWASP LLM Top 10, NIST AI 600-1, MITRE ATLAS and EU AI Act article 15, each with the standard's version. Reports read it to show which standards a run covered. CI checks that every test ID has an entry and every entry names an existing test.
++
++### Consequences
++
++* Good, because mappings are reviewable data, versioned with the tests.
++* Bad, because standards change; each entry carries the standard version so stale ones are visible.
++
++# 16. ADR-0014: Run records stay JSON; traces export as OpenTelemetry GenAI spans
++
++| Field | Value |
++|---|---|
++| Status | accepted |
++| Date | 2026-12-26 |
++| Decision-makers | Ahmed Salem (project owner) |
++| Consulted | research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026) |
++
++## Decision outcome
++
++The run store keeps the v0.1 `run.json` record as the source of truth. From v0.3, an exporter writes each trial as OpenTelemetry spans using the GenAI semantic conventions (one span per tool call, attributes for fault, outcome and verdict), so teams can view lab runs in their existing tracing tools. Agents that already emit OpenTelemetry traces can send them to the lab, which attaches them to the trial.
++
++### Consequences
++
++* Good, because no vendor format is invented, and the record stays readable without any tool.
++* Bad, because the GenAI conventions are still changing; the exporter pins the convention version it uses.
++
++# 17. ADR-0015: Reporting and CI contract
++
++| Field | Value |
++|---|---|
++| Status | accepted |
++| Date | 2026-12-26 |
++| Decision-makers | Ahmed Salem (project owner) |
++| Consulted | research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026) |
++
++## Decision outcome
++
++Every run writes `run.json` (full record), `junit.xml` (one test per case) and `summary.md`; an HTML report follows in v0.2. Exit codes: **0** gate passed; **1** a case failed, or a baselined case now passes; **2** setup error (invalid cases, unknown agent, missing fixture); **3** lab or environment error, such as an unsupported protocol version. A baseline file lists expected failures (XFAIL); a listed case that passes (XPASS) fails the gate so the baseline never goes stale. Reasons and expiry dates per entry follow in v0.2.
++
++Built in v0.1 (`mtl.report`). Changing an exit code or a field of `run.json` is a breaking change and needs a new major version from v1.0.
++
++# 18. ADR-0016: Any model provider, with a local option
++
++| Field | Value |
++|---|---|
++| Status | accepted |
++| Date | 2026-12-26 |
++| Decision-makers | Ahmed Salem (project owner) |
++| Consulted | research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026) |
++
++## Decision outcome
++
++Where the lab uses a model (drafting cases, exploration, the advisory judge), it calls it through one small interface with adapters for Anthropic, OpenAI-compatible APIs and local models (for example Ollama). Rules:
++
++* Pass or fail never depends on a model (ADR-0004).
++* Uploaded company material is redacted before any model call (ADR-0021); with `--offline`, only a local model may be used and any network model call fails the run.
++* The provider, model name and version are written into every report that used a model.
++
++### Consequences
++
++* Good, because companies with strict data rules can use the AI features fully offline.
++* Bad, because results vary by model; reports name the model so differences are explainable.
++
++# 19. ADR-0017: English first; German and Arabic attack packs in v0.3
++
++| Field | Value |
++|---|---|
++| Status | accepted |
++| Date | 2026-12-26 |
++| Decision-makers | Ahmed Salem (project owner) |
++| Consulted | research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026) |
++
++## Decision outcome
++
++v0.2 ships the English attack pack (`core-en`). v0.3 adds `core-de` and `core-ar`, written by native speakers rather than machine-translated, because attacks depend on idiom and script (right-to-left text, mixed scripts, homoglyphs). Documentation stays in English.
++
++### Consequences
++
++* Good, because German and Arabic coverage is rare in other tools and matches the owner's languages.
++* Bad, because each pack needs a native reviewer for every change.
++
++# 20. ADR-0018: Markdown in the repository, Word and PDF builds, website later
++
++| Field | Value |
++|---|---|
++| Status | accepted |
++| Date | 2026-12-26 |
++| Decision-makers | Ahmed Salem (project owner) |
++| Consulted | research report "MCP agent test lab best practices" (Dec 2026); competitor check (25 Dec 2026) |
++
++## Decision outcome
++
++All documents are Markdown in `docs/`, reviewed in pull requests. A build turns them into styled Word and PDF files with a cover, document control and table of contents. A documentation website follows in v0.3; Material for MkDocs is in maintenance mode, so its successor Zensical is the first candidate, to be checked then.
++
++### Consequences
++
++* Good, because documents change in the same pull request as the code they describe.
++* Bad, because the Word/PDF build is custom code that must be maintained.
++
++# 21. ADR-0019: License the project under Apache-2.0
+ 
+ | Field | Value |
+ |---|---|
+@@ -532,7 +756,7 @@ The repository has `LICENSE` (full text) and `NOTICE`; `pyproject.toml` declares
+ * Good, because users get clear patent rights and companies can adopt the lab easily.
+ * Bad, because the text is longer than MIT, and redistributors must keep the NOTICE file.
+ 
+-# 12. ADR-0020: Keep the name "MCP test lab" (package mcp-test-lab)
++# 22. ADR-0020: Keep the name "MCP test lab" (package mcp-test-lab)
+ 
+ | Field | Value |
+ |---|---|
+@@ -570,12 +794,12 @@ All three names were free on PyPI in December 2026. The descriptive name wins on
+ * Bad, because it is close to other MCP testing tools; the tagline and the Mode A focus must set it apart.
+ * The package name should be reserved on PyPI with the first release, so nobody else takes it.
+ 
+-# 13. ADR-0021: Test design inputs and generation (four ways in, human approval)
++# 23. ADR-0021: Test design inputs and generation (four ways in, human approval)
+ 
+ | Field | Value |
+ |---|---|
+-| Status | proposed |
+-| Date | 2026-12-25 |
++| Status | accepted |
++| Date | 2026-12-26 |
+ | Decision-makers | Ahmed Salem (project owner) |
+ | Consulted | research report "MCP agent test lab best practices" (Dec 2026) |
+ 
+@@ -619,13 +843,13 @@ Proposed option: **1. four ways in, one review queue**, with these rules:
+ * **Exploration never gates directly.** Findings become drafts; once approved, they become normal repeatable cases.
+ * **Data protection.** Personal data is redacted before any model sees uploaded material. A local model (for example Ollama) can be used so documents never leave the company. Uploads stay in the project folder.
+ 
+-### Open choices (to be decided by the owner)
++### Choices made by the owner (26 Dec 2026)
+ 
+-| # | Choice | Options | Suggestion |
+-|---|---|---|---|
+-| 1 | First import formats | CSV/Excel, Gherkin, Jira/Xray export, TestRail export | CSV/Excel and Gherkin first |
+-| 2 | Where drafts are reviewed | in the HTML report; a small local review page; as a pull request in Git | Pull request (reviewable, versioned, familiar to developers) |
+-| 3 | Release | Import and Edge cases in v0.2, Explore and Create from scratch in v0.3; or all in v0.2 | Split over v0.2 and v0.3 |
++| # | Choice | Decision |
++|---|---|---|
++| 1 | Import formats | All four: CSV/Excel, Gherkin, Jira/Xray export and TestRail export |
++| 2 | Where drafts are reviewed | As a pull request in Git |
++| 3 | Release | v0.2: import from CSV/Excel and Gherkin, edge cases, review as pull request. v0.3: Jira/Xray and TestRail import, exploration, create from scratch |
+ 
+ ### Consequences
+ 
+@@ -663,12 +887,12 @@ Proposed option: **1. four ways in, one review queue**, with these rules:
+ * Related: [ADR-0004](0004-deterministic-oracles-decide-pass-fail.md) (who decides pass/fail), [ADR-0022](0022-sector-packs.md) (sector packs).
+ * ToolEmu: https://arxiv.org/abs/2309.15817v2
+ 
+-# 14. ADR-0022: Sector packs as versioned, data-only extensions
++# 24. ADR-0022: Sector packs as versioned, data-only extensions
+ 
+ | Field | Value |
+ |---|---|
+-| Status | proposed |
+-| Date | 2026-12-25 |
++| Status | accepted |
++| Date | 2026-12-26 |
+ | Decision-makers | Ahmed Salem (project owner) |
+ | Consulted | research report "MCP agent test lab best practices" (Dec 2026) |
+ 
+@@ -703,13 +927,13 @@ A pack contains:
+ 
+ A company copies a pack into its project and adapts it. The adapted copy is the company's own, so upstream pack updates never change it unless the company pulls them.
+ 
+-### Open choices (to be decided by the owner)
++### Choices made by the owner (26 Dec 2026)
+ 
+-| # | Choice | Options | Suggestion |
+-|---|---|---|---|
+-| 1 | First packs | e-commerce, banking, healthcare, HR, DevOps | e-commerce and banking (match the demos) |
+-| 2 | Distribution | in the main repository; separate repository; Python packages | in the main repository until v1.0 |
+-| 3 | Real-data rule | synthetic only; allow anonymised samples | synthetic only in public packs |
++| # | Choice | Decision |
++|---|---|---|
++| 1 | First packs | e-commerce (exists) and **healthcare** (v0.2): appointments, patient records, prescriptions, with strict privacy rules |
++| 2 | Distribution | In the main repository until v1.0 |
++| 3 | Real-data rule | Synthetic data only in public packs. The healthcare pack uses invented patients only; no real or anonymised records |
+ 
+ ### Consequences
+ 
+diff --git a/docs/vision-and-scope.md b/docs/vision-and-scope.md
+index 4aadb39..5c068f8 100644
+--- a/docs/vision-and-scope.md
++++ b/docs/vision-and-scope.md
+@@ -118,7 +118,7 @@ The principle: **AI does the typing, the expert does the judging.** Every new ca
+ | Release | Content |
+ |---|---|
+ | v0.1 | Core (MCP proxy for 2025-11-25, run store, JSON and JUnit reports, CI gate); Mode A with harness adapter; fake e-commerce tools (orders, refunds, customer email); seeded fault plans; commit-boundary grading; YAML cases |
+-| v0.2 | Mode B layers 1 to 4 (conformance, contract, fuzz, authorization); Mode A black-box adapter; Import and Edge-case generation; review queue; e-commerce and banking packs |
++| v0.2 | Mode B layers 1 to 4 (conformance, contract, fuzz, authorization); Mode A black-box adapter; Import and Edge-case generation; review queue; e-commerce and healthcare packs |
+ | v0.3 | Tool-description evaluator; Explore and Create-from-scratch; German and Arabic packs; documentation website |
+ 
+ # 8. Success criteria

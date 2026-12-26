@@ -1,6 +1,6 @@
 ---
-status: proposed
-date: 2026-12-25
+status: accepted
+date: 2026-12-26
 decision-makers: Ahmed Salem (project owner)
 consulted: research report "MCP agent test lab best practices" (Dec 2026)
 ---
@@ -38,13 +38,13 @@ A pack contains:
 
 A company copies a pack into its project and adapts it. The adapted copy is the company's own, so upstream pack updates never change it unless the company pulls them.
 
-### Open choices (to be decided by the owner)
+### Choices made by the owner (26 Dec 2026)
 
-| # | Choice | Options | Suggestion |
-|---|---|---|---|
-| 1 | First packs | e-commerce, banking, healthcare, HR, DevOps | e-commerce and banking (match the demos) |
-| 2 | Distribution | in the main repository; separate repository; Python packages | in the main repository until v1.0 |
-| 3 | Real-data rule | synthetic only; allow anonymised samples | synthetic only in public packs |
+| # | Choice | Decision |
+|---|---|---|
+| 1 | First packs | e-commerce (exists) and **healthcare** (v0.2): appointments, patient records, prescriptions, with strict privacy rules |
+| 2 | Distribution | In the main repository until v1.0 |
+| 3 | Real-data rule | Synthetic data only in public packs. The healthcare pack uses invented patients only; no real or anonymised records |
 
 ### Consequences
 

@@ -1,7 +1,7 @@
 # MCP test lab: architecture documentation
 
 > Structure: [arc42](https://arc42.org) (12 sections), diagrams in the [C4](https://c4model.com) style, decisions as [MADR 4.0.0](https://adr.github.io/madr) records in [`docs/decisions/`](../decisions/).
-> Status: **draft 0.5, v0.1 released** (25 Dec 2026). Sections marked *open* wait for a pending decision.
+> Status: **draft 0.6, v0.1 released** (25 Dec 2026). Sections marked *open* wait for a pending decision.
 > Owner and decision-maker: Ahmed Salem.
 
 ---
@@ -386,24 +386,24 @@ flowchart TD
 | [0002](../decisions/0002-python-as-implementation-language.md) | Python as the implementation language | accepted |
 | [0003](../decisions/0003-agent-connection-via-adapter.md) | Connect agents through an adapter (harness first, black box second) | accepted |
 | [0004](../decisions/0004-deterministic-oracles-decide-pass-fail.md) | Deterministic checks decide pass/fail; the LLM judge only advises | accepted |
-| 0005 | Support MCP 2025-11-25 first, 2026-07-28 in v0.2 | accepted |
-| 0006 | Mode A fake tools are coded, stateful, seeded Python classes | accepted |
-| 0007 | Watch tool calls through an MCP proxy | accepted |
-| 0008 | Test cases and attack packs are YAML files | accepted |
-| 0009 | Reuse vs rebuild of official tools in Mode B | proposed |
-| 0010 | Sandboxing of servers under test | proposed |
-| 0011 | Trials and statistics (pass^k, confidence intervals, budgets) | proposed |
-| 0012 | Fault-injection design | proposed |
-| 0013 | Standards crosswalk storage | proposed |
-| 0014 | Telemetry and run-store format | proposed |
-| 0015 | Reporting and CI contract (exit codes, baseline) | proposed |
-| 0016 | LLM provider and offline policy | proposed |
-| 0017 | Scope of multilingual packs | proposed |
-| 0018 | Documentation toolchain | proposed |
-| 0019 | License the project under Apache-2.0 | accepted |
-| 0020 | Keep the name "MCP test lab" (package mcp-test-lab) | accepted |
-| [0021](../decisions/0021-test-design-inputs-and-generation.md) | Test design inputs and generation (four ways in, human approval) | proposed |
-| [0022](../decisions/0022-sector-packs.md) | Sector packs as versioned, data-only extensions | proposed |
+| [0005](../decisions/0005-mcp-spec-versions.md) | Support MCP 2025-11-25 first, 2026-07-28 in v0.2 | accepted |
+| [0006](../decisions/0006-fake-tool-fidelity.md) | Mode A fake tools are coded, stateful, seeded Python classes | accepted |
+| [0007](../decisions/0007-interception-point.md) | Watch tool calls through an MCP proxy | accepted |
+| [0008](../decisions/0008-case-file-format.md) | Test cases and attack packs are YAML files | accepted |
+| [0009](../decisions/0009-reuse-official-tools-in-mode-b.md) | Mode B reuses the official MCP conformance suite only | accepted |
+| [0010](../decisions/0010-sandboxing-servers-under-test.md) | Servers under test run in a locked-down Docker container | accepted |
+| [0011](../decisions/0011-trials-and-statistics.md) | Repeated trials, pass^k gate and Wilson intervals | accepted |
+| [0012](../decisions/0012-fault-injection-design.md) | Fault plans are declarative, seeded and applied in front of the fakes | accepted |
+| [0013](../decisions/0013-standards-crosswalk.md) | The standards crosswalk is a YAML data file | accepted |
+| [0014](../decisions/0014-telemetry-format.md) | Run records stay JSON; traces export as OpenTelemetry GenAI spans | accepted |
+| [0015](../decisions/0015-reporting-and-ci-contract.md) | Reporting and CI contract | accepted |
+| [0016](../decisions/0016-llm-provider-and-offline.md) | Any model provider, with a local option | accepted |
+| [0017](../decisions/0017-multilingual-scope.md) | English first; German and Arabic attack packs in v0.3 | accepted |
+| [0018](../decisions/0018-documentation-toolchain.md) | Markdown in the repository, Word and PDF builds, website later | accepted |
+| [0019](../decisions/0019-licence.md) | License the project under Apache-2.0 | accepted |
+| [0020](../decisions/0020-project-name.md) | Keep the name "MCP test lab" (package mcp-test-lab) | accepted |
+| [0021](../decisions/0021-test-design-inputs-and-generation.md) | Test design inputs and generation (four ways in, human approval) | accepted |
+| [0022](../decisions/0022-sector-packs.md) | Sector packs as versioned, data-only extensions | accepted |
 
 ---
 

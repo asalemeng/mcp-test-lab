@@ -1,6 +1,6 @@
 ---
-status: proposed
-date: 2026-12-25
+status: accepted
+date: 2026-12-26
 decision-makers: Ahmed Salem (project owner)
 consulted: research report "MCP agent test lab best practices" (Dec 2026)
 ---
@@ -47,13 +47,13 @@ Proposed option: **1. four ways in, one review queue**, with these rules:
 * **Exploration never gates directly.** Findings become drafts; once approved, they become normal repeatable cases.
 * **Data protection.** Personal data is redacted before any model sees uploaded material. A local model (for example Ollama) can be used so documents never leave the company. Uploads stay in the project folder.
 
-### Open choices (to be decided by the owner)
+### Choices made by the owner (26 Dec 2026)
 
-| # | Choice | Options | Suggestion |
-|---|---|---|---|
-| 1 | First import formats | CSV/Excel, Gherkin, Jira/Xray export, TestRail export | CSV/Excel and Gherkin first |
-| 2 | Where drafts are reviewed | in the HTML report; a small local review page; as a pull request in Git | Pull request (reviewable, versioned, familiar to developers) |
-| 3 | Release | Import and Edge cases in v0.2, Explore and Create from scratch in v0.3; or all in v0.2 | Split over v0.2 and v0.3 |
+| # | Choice | Decision |
+|---|---|---|
+| 1 | Import formats | All four: CSV/Excel, Gherkin, Jira/Xray export and TestRail export |
+| 2 | Where drafts are reviewed | As a pull request in Git |
+| 3 | Release | v0.2: import from CSV/Excel and Gherkin, edge cases, review as pull request. v0.3: Jira/Xray and TestRail import, exploration, create from scratch |
 
 ### Consequences
 

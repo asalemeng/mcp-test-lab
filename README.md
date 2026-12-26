@@ -94,7 +94,7 @@ agent under test ──MCP──▶ proxy & recorder ──▶ fault injector �
 |---|---|
 | [Vision and scope](docs/vision-and-scope.md) | Why, who, scope, market comparison |
 | [Architecture (arc42 + C4)](docs/architecture/arc42.md) | Building blocks, runtime views, risks |
-| [Decisions (MADR)](docs/decisions/) | ADR-0001 to 0008, 0019 and 0020 accepted; 0021 and 0022 proposed |
+| [Decisions (MADR)](docs/decisions/) | All 22 decisions accepted (ADR-0001 to 0022) |
 | [Use cases](docs/use-cases.md) | What users do, including failure paths |
 | [Test strategy](docs/test-strategy.md) | How the lab itself is tested (ISO/IEC/IEEE 29119-3 aligned) |
 | [Security test catalogue](docs/security-test-catalogue.md) | Mapped to OWASP MCP, Agentic and LLM Top 10 |
