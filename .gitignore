@@ -4,3 +4,4 @@ __pycache__/
 lab-results/
 lab-record.json
 .env
+*.patch
