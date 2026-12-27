@@ -122,6 +122,18 @@ def test_f9_origin_check(server):
     assert status == (403 if fixed else 200)
 
 
+def test_f10_protocol_version_header(server):
+    base, _, fixed = server
+    c = client(base)
+    c.version = "1999-01-01"
+    if fixed:
+        with pytest.raises(McpError) as e:
+            c.list_tools()
+        assert e.value.code == 400
+    else:
+        assert c.list_tools()
+
+
 def test_session_cannot_be_used_by_another_tenant(server):
     base, _, _ = server
     acme = client(base, "acme-rw")

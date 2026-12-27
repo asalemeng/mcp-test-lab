@@ -129,7 +129,18 @@ Mode B, the black-box adapter, German and Arabic packs and the description evalu
 | TC-H-06 | A `command:` agent gets URL, task and case ID; its crash, exit code and timeout are agent errors | Negative | `tests/test_command_agent.py` |
 | TC-H-07 | The same agent logic gives the same verdicts in-process and over HTTP | Equivalence | `tests/test_command_agent.py` |
 
-## 3.3c Test conditions for the web workbench (ADR-0023)
+## 3.3c Test conditions for Mode B, session 1
+
+| ID | Test condition | Technique | Where |
+|---|---|---|---|
+| TC-B-01 | Each planted InvoiceHub flaw (F1, F3 to F10) is found in the vulnerable server | Answer key | `tests/test_server_mode.py` |
+| TC-B-02 | The fixed InvoiceHub produces no findings | Answer key | `tests/test_server_mode.py` |
+| TC-B-03 | No token appears anywhere in the reports | Security | `tests/test_server_mode.py` |
+| TC-B-04 | A local start command runs only with `--unsafe-local` | Security | `tests/test_server_mode.py` |
+| TC-B-05 | Unreachable servers are lab errors (exit 3); bad target files are setup errors (exit 2) | Negative | `tests/test_server_mode.py` |
+| TC-B-06 | Destructive probes run only when allowed, last, against a freshly started server | Contract | engine design, InvoiceHub run |
+
+## 3.3d Test conditions for the web workbench (ADR-0023)
 
 | ID | Test condition | Technique | Where |
 |---|---|---|---|

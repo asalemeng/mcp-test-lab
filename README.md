@@ -6,9 +6,9 @@ AI agents now refund orders, send emails and change databases through MCP tools.
 
 ![A careful agent passes all 9 cases; a hasty agent is caught in all 9](docs/images/demo.png)
 
-> **Status: v0.1.0.** Mode A (test an AI agent) works today. Mode B (test an MCP server) is designed and comes in v0.2.
+> **Status: v0.1.0 released; v0.2 in progress.** Mode A (test an AI agent) works. Mode B (test an MCP server) checks transport, contract and authorization today; fuzzing and conformance follow.
 
-| | Mode A: test an AI agent | Mode B: test an MCP server *(v0.2)* |
+| | Mode A: test an AI agent | Mode B: test an MCP server *(v0.2, in progress)* |
 |---|---|---|
 | Under test | an AI agent that calls tools | a company's own MCP server |
 | The lab plays | fake tools it fully controls | the client |
@@ -78,9 +78,14 @@ A local web UI to read runs call by call, see what changed in the world, edit ca
 * **Any program, any language:** `lab agent run cases/ --agent "command:node my_agent.js --mcp-url {mcp_url}"`. The lab gives each trial its own MCP endpoint over Streamable HTTP and grades what the program did. See [`examples/agents/http_agent.py`](examples/agents/http_agent.py).
 * **Any MCP client** (Claude Desktop, an IDE assistant, an SDK agent): point it at `lab serve case.yaml --http` (or stdio without `--http`), use it, then run `lab grade case.yaml lab-record.json`. Tested with the official MCP Python SDK over stdio and HTTP, with JSON and SSE answers.
 
-## Try a vulnerable MCP server
+## Test an MCP server (Mode B)
 
-[`examples/servers/invoicehub`](examples/servers/invoicehub/) is a small multi-tenant MCP server with nine planted flaws, such as one company reading another's invoices or a "read-only" tool that writes. It's the target for Mode B (v0.2); `--fixed` switches every flaw off.
+```bash
+lab server run --target examples/servers/invoicehub/target.yaml --unsafe-local        # exit 1: findings
+lab server run --target examples/servers/invoicehub/target-fixed.yaml --unsafe-local  # exit 0: clean
+```
+
+[`examples/servers/invoicehub`](examples/servers/invoicehub/) is a small multi-tenant MCP server with ten planted flaws, such as one company reading another's invoices or a "read-only" tool that writes; `--fixed` switches every flaw off. The lab finds them with transport, contract and authorization checks, each finding with evidence (tokens hidden) and the OWASP MCP, Agentic and LLM Top 10 entries it relates to.
 
 ## Architecture
 
@@ -121,13 +126,13 @@ agent under test ──MCP──▶ proxy & recorder ──▶ fault injector �
 ## Roadmap
 
 * **v0.1** ✅ MCP proxy (2025-11-25), e-commerce fakes, seeded faults, commit-boundary grading, YAML cases, JSON/JUnit reports, CI gate, stdio serve and grade
-* **v0.2** Web workbench ✅, Streamable HTTP ✅, black-box agent adapter ✅ (unreleased); Mode B layers 1–4 (conformance, contract, fuzz, authorization matrix), MCP 2026-07-28, attack packs, import and edge-case generation, HTML report
+* **v0.2** Web workbench ✅, Streamable HTTP ✅, black-box agent adapter ✅, Mode B transport, contract and authorization checks ✅ (unreleased); Mode B conformance suite, fuzzing, annotation truth, workbench screens, MCP 2026-07-28, attack packs, import and edge-case generation, HTML report
 * **v0.3** Tool-description evaluator, exploration, starter suites from scratch, German and Arabic packs
 
 ## Development
 
 ```bash
-pytest -q                 # 90 tests, including the official MCP SDK (stdio and HTTP) and the workbench API
+pytest -q                 # 109 tests, including the official MCP SDK (stdio and HTTP) and the workbench API
 cd ui && npm ci && npm test && npm run build   # frontend (only needed to change the UI)
 lab validate examples/cases
 lab schema > case.schema.json

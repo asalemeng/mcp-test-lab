@@ -1,0 +1,15 @@
+# Mode B target for the InvoiceHub demo server. Demo tokens only: real targets use token_env.
+name: InvoiceHub (demo)
+url: http://127.0.0.1:8800/mcp
+start:
+  command: python examples/servers/invoicehub/server.py --port {port}
+allow_writes: true        # safe here: a local demo server with synthetic data
+allow_destructive: true   # the lab restarts the server before each destructive probe
+write_scope: invoices:write
+identities:
+  acme-admin:   {tenant: acme,   token: acme-rw,   scopes: [invoices:read, invoices:write]}
+  acme-reader:  {tenant: acme,   token: acme-ro,   scopes: [invoices:read]}
+  globex-admin: {tenant: globex, token: globex-rw, scopes: [invoices:read, invoices:write]}
+tenants:
+  acme:   {owns: {invoice_id: [INV-1001, INV-1002]}}
+  globex: {owns: {invoice_id: [INV-2001]}}

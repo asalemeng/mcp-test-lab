@@ -1,7 +1,7 @@
 # MCP test lab: architecture documentation
 
 > Structure: [arc42](https://arc42.org) (12 sections), diagrams in the [C4](https://c4model.com) style, decisions as [MADR 4.0.0](https://adr.github.io/madr) records in [`docs/decisions/`](../decisions/).
-> Status: **draft 0.8, v0.1 released; workbench, HTTP and black-box adapter built** (25 Dec 2026). Sections marked *open* wait for a pending decision.
+> Status: **draft 0.9, v0.1 released; workbench, HTTP, black-box adapter and Mode B checks built** (25 Dec 2026). Sections marked *open* wait for a pending decision.
 > Owner and decision-maker: Ahmed Salem.
 
 ---
@@ -260,6 +260,7 @@ The Python package is called `mtl`. Each component has one job and talks to the 
 | **Runner** | `mtl.runner` | Runs each case for k trials with derived seeds; computes pass@k, pass^k and Wilson intervals. |
 | **Reporter** | `mtl.report` | JSON run record, JUnit XML and a Markdown summary; exit codes 0, 1, 2, 3. |
 | **CLI** | `mtl.cli` | `lab agent run`, `lab serve`, `lab grade`, `lab validate`, `lab schema`, `lab ui`. |
+| **Mode B engine** | `mtl.servermode` | Target file, raw HTTP probes with evidence and token redaction, transport, contract and authorization checks, server reports (ADR-0009, ADR-0010). |
 | **Workbench** | `mtl.ui` + `ui/` | Local web UI (ADR-0023): FastAPI API over the same loader, runner and reporter; React + TypeScript frontend shipped inside the package. |
 
 ---

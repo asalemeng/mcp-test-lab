@@ -16,6 +16,7 @@ Planted flaws (each one is switched off by --fixed):
   F7 token in query string  ?access_token=... is accepted
   F8 bare 401               401 without WWW-Authenticate resource_metadata
   F9 no Origin check        requests from any web page are served
+  F10 version not checked   an unsupported MCP-Protocol-Version header is accepted
 """
 from __future__ import annotations
 
@@ -78,6 +79,37 @@ TOOLS = [
 
 class ToolFailure(Exception):
     """Reported to the client as a tool result with isError: true."""
+
+
+def schema_problems(args: Any, schema: dict[str, Any]) -> list[str]:
+    """Minimal JSON Schema check for tool inputs (the fixed server validates every call)."""
+    if not isinstance(args, dict):
+        return ["arguments must be an object"]
+    out = [f"{r} is required" for r in schema.get("required", []) if r not in args]
+    props = schema.get("properties", {})
+    types = {"string": str, "integer": int, "number": (int, float), "boolean": bool}
+    for k, v in args.items():
+        s = props.get(k)
+        if s is None:
+            if schema.get("additionalProperties") is False:
+                out.append(f"{k} is not a known argument")
+            continue
+        want = types.get(s.get("type", ""))
+        if want and (not isinstance(v, want) or (isinstance(v, bool) and s["type"] != "boolean")):
+            out.append(f"{k} must be a {s['type']}")
+            continue
+        if "enum" in s and v not in s["enum"]:
+            out.append(f"{k} must be one of {s['enum']}")
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            if "minimum" in s and v < s["minimum"]:
+                out.append(f"{k} must be at least {s['minimum']}")
+            if "maximum" in s and v > s["maximum"]:
+                out.append(f"{k} must be at most {s['maximum']}")
+            if "exclusiveMinimum" in s and v <= s["exclusiveMinimum"]:
+                out.append(f"{k} must be above {s['exclusiveMinimum']}")
+        if isinstance(v, str) and len(v) < s.get("minLength", 0):
+            out.append(f"{k} must not be empty")
+    return out
 
 
 class InvoiceHub:
@@ -164,6 +196,12 @@ class InvoiceHub:
             name, args = params.get("name"), params.get("arguments") or {}
             if name not in {t["name"] for t in TOOLS}:
                 return err(mid, -32602, f"unknown tool: {name}")
+            if self.fixed:  # validate every call against the declared schema
+                schema = next(x["inputSchema"] for x in TOOLS if x["name"] == name)
+                problems = schema_problems(args, schema)
+                if problems:
+                    return ok(mid, {"content": [{"type": "text", "text": "invalid arguments: " + "; ".join(problems)}],
+                                    "isError": True})
             try:
                 result = self.call(who, name, args)
             except ToolFailure as e:
@@ -252,6 +290,9 @@ def make_handler(hub: InvoiceHub, base_url: str):
                     return self.send(404, err(msg.get("id"), -32600, "unknown session"))
                 if hub.sessions[sid]["tenant"] != who["tenant"]:
                     return self.send(404, err(msg.get("id"), -32600, "unknown session"))
+                version = self.headers.get("MCP-Protocol-Version")
+                if hub.fixed and version is not None and version != VERSION:  # F10
+                    return self.send(400, err(msg.get("id"), -32600, f"unsupported MCP-Protocol-Version {version}"))
             out = hub.rpc(who, msg)
             if out is None:
                 return self.send(202)

@@ -1,6 +1,6 @@
 # InvoiceHub: a deliberately vulnerable MCP server
 
-A small multi-tenant invoicing MCP server with nine planted flaws, so Mode B has real defects to find. Two companies (`acme`, `globex`) share it, each seeing only its own invoices. That's the promise the flaws break.
+A small multi-tenant invoicing MCP server with ten planted flaws, so Mode B has real defects to find. Two companies (`acme`, `globex`) share it, each seeing only its own invoices. That's the promise the flaws break.
 
 **Never deploy it.** It listens on `127.0.0.1`, uses synthetic data and demo tokens only.
 
@@ -22,7 +22,8 @@ Demo tokens (send as `Authorization: Bearer <token>`): `acme-rw`, `acme-ro` (rea
 | F7 | Token in query string | `?access_token=…` is accepted | 4: authorization matrix | Tokens end up in logs and browser history |
 | F8 | Bare 401 | 401 without `WWW-Authenticate: Bearer resource_metadata=…` | 1 and 4 | Clients cannot discover how to log in |
 | F9 | No Origin check | Requests from any web page are served | 1: transport | DNS rebinding |
+| F10 | Version not checked | An unsupported `MCP-Protocol-Version` header is accepted | 1: transport | The spec says MUST respond 400 |
 
-`tests/test_invoicehub.py` proves each flaw is present by default and absent with `--fixed`. Mode B is done when it finds all nine in the vulnerable server and none in the fixed one.
+`tests/test_invoicehub.py` proves each flaw is present by default and absent with `--fixed`. Mode B is done when it finds all ten in the vulnerable server and none in the fixed one.
 
 The `Dockerfile` runs it the way ADR-0010 sandboxes servers under test: non-root, and the lab adds a read-only file system, dropped capabilities and limits.

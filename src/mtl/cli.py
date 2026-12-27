@@ -89,6 +89,24 @@ def _grade(a: argparse.Namespace) -> int:
     return report.EXIT_PASS if v.passed else report.EXIT_FAIL
 
 
+def _server_run(a: argparse.Namespace) -> int:
+    from mtl.servermode.engine import ServerTester
+    from mtl.servermode.report import exit_code, to_markdown, write_all
+    from mtl.servermode.target import load_target
+    try:
+        target = load_target(a.target)
+        for ident in target.identities.values():
+            ident.secret()  # fail early on a missing token variable
+    except CaseError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return report.EXIT_CONFIG
+    run = ServerTester(target, unsafe_local=a.unsafe_local, log=print).execute()
+    out = write_all(run, a.out, a.fail_on)
+    print(to_markdown(run, a.fail_on))
+    print(f"Reports written to {out}/ (server-run.json, junit.xml, summary.md)")
+    return exit_code(run, a.fail_on)
+
+
 def _ui(a: argparse.Namespace) -> int:
     try:
         from mtl.ui.server import Settings, serve
@@ -117,6 +135,17 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--baseline", help="expected-failures file")
     r.add_argument("--filter", help="only cases whose ID or tag contains this")
     r.set_defaults(fn=_run)
+
+    sv = sub.add_parser("server", help="Mode B: test an MCP server")
+    svsub = sv.add_subparsers(dest="server_cmd", required=True)
+    sr = svsub.add_parser("run", help="run transport, contract and authorization checks against a server")
+    sr.add_argument("--target", required=True, help="target.yaml")
+    sr.add_argument("--out", default="lab-results/server", help="output folder")
+    sr.add_argument("--fail-on", default="high", choices=["low", "medium", "high", "critical"],
+                    help="lowest finding severity that fails the gate")
+    sr.add_argument("--unsafe-local", action="store_true",
+                    help="allow the target's start command to run on this machine (ADR-0010)")
+    sr.set_defaults(fn=_server_run)
 
     v = sub.add_parser("validate", help="check case files")
     v.add_argument("cases", nargs="+")

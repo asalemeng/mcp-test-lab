@@ -174,29 +174,48 @@ lab grade cases/refund-order.yaml record.json
 
 The HTTP endpoint follows the 2025-11-25 rules: it assigns an `MCP-Session-Id` at `initialize`, refuses later requests without it (400) or with an unknown one (404), refuses an unsupported `MCP-Protocol-Version` (400) and refuses requests from non-local web pages (403). It listens on `127.0.0.1` only.
 
-## 2.6 Test your MCP server before release *(v0.2)*
+## 2.6 Test your MCP server before release *(partly v0.2)*
 
-Create `target.yaml`:
+Mode B tests your own MCP server over Streamable HTTP. Describe it in `target.yaml`:
 
 ```
-mode: server
-start: { image: my-company/invoice-mcp:1.4.0 }   # or: command: "python server.py"
-url: http://localhost:8000/mcp
-spec_versions: [2025-11-25]
-auth:
-  tenant_a_token_env: TENANT_A_TOKEN
-  tenant_b_token_env: TENANT_B_TOKEN
-state_changing_tools: [create_invoice, delete_invoice]
-baseline: baseline.yaml
+name: Invoice service (staging)
+url: http://127.0.0.1:8800/mcp
+start:                                   # optional: let the lab start the server
+  command: python server.py --port {port}
+allow_writes: true                       # only for test servers with test data
+allow_destructive: true                  # the lab restarts a started server before each destructive probe
+write_scope: invoices:write              # the scope that state-changing tools need
+identities:                              # one per tenant and permission level
+  acme-admin:   {tenant: acme,   token_env: ACME_ADMIN_TOKEN, scopes: [invoices:read, invoices:write]}
+  acme-reader:  {tenant: acme,   token_env: ACME_READ_TOKEN,  scopes: [invoices:read]}
+  globex-admin: {tenant: globex, token_env: GLOBEX_TOKEN,     scopes: [invoices:read, invoices:write]}
+tenants:                                 # which IDs each tenant owns, by argument name
+  acme:   {owns: {invoice_id: [INV-1001, INV-1002]}}
+  globex: {owns: {invoice_id: [INV-2001]}}
+examples:                                # optional: valid arguments per tool
+  create_invoice: {customer: Test GmbH, amount: 10, currency: EUR}
 ```
 
-Then run `lab server run --target target.yaml`. The lab runs, in order:
+Then run:
 
-1. the official conformance suite;
-2. contract checks;
-3. fuzzing;
-4. the authorization matrix;
-5. the annotation-truth checks.
+```
+lab server run --target target.yaml
+```
+
+A target with a `start` command needs `--unsafe-local`, because the command runs with your rights (ADR-0010; container targets follow). Without `start`, start the server yourself and the lab only connects to `url`.
+
+| Layer | What the lab checks |
+|---|---|
+| **1 · Transport** | Notifications get 202; missing session ID 400; unknown session 404; unsupported `MCP-Protocol-Version` 400; GET gives an event stream or 405; a foreign `Origin` gets 403 |
+| **2 · Contract** | Tool definitions are well formed; invalid arguments (missing, wrong type, outside the enum, below the minimum, unknown) come back as tool errors, not protocol errors, crashes or success; structured output matches `outputSchema`; an unknown tool is a protocol error |
+| **4 · Authorization** | No token and invalid tokens get 401 naming the resource metadata; a token in the URL is refused; a session cannot be used with another tenant's token; every tool that takes an ID refuses another tenant's ID; tokens without the write scope cannot use state-changing tools |
+
+Every finding has a severity (critical, high, medium, low), the evidence (what was sent and what came back, with tokens replaced by `***`), and the standards it relates to (OWASP MCP Top 10, OWASP Agentic Top 10, OWASP LLM Top 10, NIST AI 600-1, EU AI Act article 15). The gate fails on `high` or worse; change it with `--fail-on medium`. Reports go to `lab-results/server/`: `server-run.json`, `junit.xml`, `summary.md`.
+
+**Try it on the demo server:** `lab server run --target examples/servers/invoicehub/target.yaml --unsafe-local` finds the planted flaws; `target-fixed.yaml` comes back clean.
+
+Layer 1 conformance (the official MCP suite), layer 3 (fuzzing) and the annotation-truth check follow in the next session.
 
 ## 2.7 Accept a known issue temporarily
 
@@ -296,7 +315,7 @@ The workbench only offers agents you allow when you start it: `lab ui --agent ca
 | `lab validate <path>` | Check case files and fixtures without running |
 | `lab schema` | Print the JSON Schema for case files |
 | `lab ui [--cases DIR] [--drafts DIR] [--runs DIR] [--agent SPEC]... [--port N]` | Start the local web workbench (needs the `ui` extra) |
-| `lab server run --target <file>` | Mode B: test an MCP server *(v0.2)* |
+| `lab server run --target <file> [--fail-on LEVEL] [--unsafe-local] [--out DIR]` | Mode B: test an MCP server (transport, contract, authorization) |
 | `lab replay <run-id>` | Replay a stored run step by step *(v0.2)* |
 | `lab tools generate --from <url>` | Generate fake tools from a real server's `tools/list` *(v0.2)* |
 | `lab design import <file>` | Import existing test cases as drafts *(v0.2)* |
