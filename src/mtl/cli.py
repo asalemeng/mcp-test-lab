@@ -16,7 +16,7 @@ from mtl.runner import load_agent, run_case
 def _run(a: argparse.Namespace) -> int:
     try:
         cases = collect_cases(a.cases)
-        factory = load_agent(a.agent)
+        factory = load_agent(a.agent, a.agent_timeout)
         baseline = report.load_baseline(a.baseline)
     except (CaseError, ValueError, ImportError, AttributeError, FileNotFoundError) as e:
         print(f"error: {e}", file=sys.stderr)
@@ -43,13 +43,30 @@ def _validate(a: argparse.Namespace) -> int:
 
 
 def _serve(a: argparse.Namespace) -> int:
-    from mtl.stdio import serve
     try:
         case = load_case(a.case)
     except CaseError as e:
         print(e, file=sys.stderr)
         return report.EXIT_CONFIG
-    serve(case, a.record)
+    if not a.http:
+        from mtl.stdio import serve
+        serve(case, a.record)
+        return report.EXIT_PASS
+    from mtl.http_transport import HttpLab, serve_forever
+    from mtl.stdio import CaseSession
+    s = CaseSession.start(case)
+    app = HttpLab(s.server, sse=a.sse, after_message=lambda: s.save(a.record, http_rejections=app.http_log))
+    import signal
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
+    if a.host not in ("127.0.0.1", "localhost"):
+        print(f"warning: listening on {a.host}; anyone who can reach it can call the fake tools", file=sys.stderr)
+    try:
+        serve_forever(app, a.host, a.port, lambda url: print(f"MCP endpoint: {url}  (Ctrl+C to stop; "
+                                                             f"record: {a.record})", flush=True))
+    except KeyboardInterrupt:
+        pass
+    finally:
+        s.save(a.record, http_rejections=app.http_log)
     return report.EXIT_PASS
 
 
@@ -92,7 +109,9 @@ def main(argv: list[str] | None = None) -> int:
     agsub = ag.add_subparsers(dest="agent_cmd", required=True)
     r = agsub.add_parser("run", help="run cases against a harness agent")
     r.add_argument("cases", nargs="+", help="case files or folders")
-    r.add_argument("--agent", required=True, help="'careful', 'hasty' or 'module:Class'")
+    r.add_argument("--agent", required=True,
+                   help="'careful', 'hasty', 'module:Class', or 'command:<program> ... {mcp_url}' (black box over HTTP)")
+    r.add_argument("--agent-timeout", type=float, default=120.0, help="seconds a command agent may run per trial")
     r.add_argument("--trials", type=int, help="override trials per case")
     r.add_argument("--out", default="lab-results", help="output folder")
     r.add_argument("--baseline", help="expected-failures file")
@@ -103,9 +122,13 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("cases", nargs="+")
     v.set_defaults(fn=_validate)
 
-    s = sub.add_parser("serve", help="serve a case's fake tools over stdio for any MCP client")
+    s = sub.add_parser("serve", help="serve a case's fake tools to any MCP client (stdio or HTTP)")
     s.add_argument("case")
     s.add_argument("--record", default="lab-record.json")
+    s.add_argument("--http", action="store_true", help="Streamable HTTP instead of stdio")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=8766)
+    s.add_argument("--sse", action="store_true", help="answer requests as SSE streams instead of JSON")
     s.set_defaults(fn=_serve)
 
     g = sub.add_parser("grade", help="grade a recording made by 'lab serve'")

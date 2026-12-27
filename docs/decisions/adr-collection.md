@@ -443,7 +443,7 @@ The agent is configured to use the lab as its MCP server. The proxy:
 * applies the case's fault plan before forwarding,
 * forwards to the fake tools (Mode A) or to the company's server (Mode B).
 
-v0.1 serves stdio and an in-process transport (for tests and Python agents); Streamable HTTP follows in v0.2.
+v0.1 serves stdio and an in-process transport (for tests and Python agents). Streamable HTTP was added on 27 Dec 2026 (v0.2), which also lets the lab start any agent program and give it the endpoint URL.
 
 ### Consequences
 

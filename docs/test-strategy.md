@@ -117,7 +117,19 @@ Mode B, the black-box adapter, German and Arabic packs and the description evalu
 | TC-D-08 | Every case carries a provenance label and a requirement link; the coverage matrix lists untested requirements | Contract | F-18 |
 | TC-D-09 | Planted personal data (names, IBANs, e-mail addresses) never reaches the model client | Security | F-19 |
 
-## 3.3b Test conditions for the web workbench (ADR-0023)
+## 3.3b Test conditions for Streamable HTTP and the black-box adapter
+
+| ID | Test condition | Technique | Where |
+|---|---|---|---|
+| TC-H-01 | `initialize` returns a session ID of visible ASCII; notifications get 202 with no body | Contract | `tests/test_http_transport.py` |
+| TC-H-02 | Missing session ID gives 400, unknown or ended session 404, unsupported protocol version 400 | Negative | `tests/test_http_transport.py` |
+| TC-H-03 | Non-local Origin gives 403; missing Accept types 406; batches and broken JSON 400; GET 405 | Security / negative | `tests/test_http_transport.py` |
+| TC-H-04 | The official MCP SDK connects over HTTP with JSON and with SSE answers | Interoperability | `tests/test_http_transport.py` |
+| TC-H-05 | A session over HTTP is graded exactly like one in-process | Contract | `tests/test_http_transport.py` |
+| TC-H-06 | A `command:` agent gets URL, task and case ID; its crash, exit code and timeout are agent errors | Negative | `tests/test_command_agent.py` |
+| TC-H-07 | The same agent logic gives the same verdicts in-process and over HTTP | Equivalence | `tests/test_command_agent.py` |
+
+## 3.3c Test conditions for the web workbench (ADR-0023)
 
 | ID | Test condition | Technique | Where |
 |---|---|---|---|

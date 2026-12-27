@@ -138,23 +138,41 @@ class MyAgent:
         return "final message to the customer"
 ```
 
-Run it with `lab agent run cases/ --agent my_package.my_module:MyAgent --trials 5`. A timeout raises `mtl.client.ToolTimeout`. `examples/agents/claude_agent.py` shows a real Claude agent; it needs `ANTHROPIC_API_KEY` in the environment.
+Run it with `lab agent run cases/ --agent my_package.my_module:MyAgent --trials 5`. A timeout raises `mtl.client.ToolTimeout`. `examples/agents/claude_agent.py` shows a real Claude agent (Claude Sonnet 5.6 by default; set `MTL_CLAUDE_MODEL` to change it); it needs `ANTHROPIC_API_KEY` in the environment and the `anthropic` package.
 
-## 2.5 Test any MCP client as a black box
+## 2.5 Test any agent as a black box
 
-Any MCP client (Claude Desktop, an SDK-based agent, another language) can connect to the lab over stdio. Configure it to start this command as its MCP server:
+Your agent does not have to be Python, and it needs no code change. There are three ways to connect it.
+
+**Let the lab start your agent (recommended).** The lab starts an MCP endpoint over Streamable HTTP for each trial, starts your program, waits for it to finish and grades what it did:
+
+```
+lab agent run cases/ --agent "command:node my_agent.js --mcp-url {mcp_url}" --trials 3
+```
+
+Your program gets the endpoint in `{mcp_url}` and in the `MTL_MCP_URL` environment variable, the customer's message in `MTL_TASK`, and the case ID in `MTL_CASE_ID`. It uses the tools, prints its final answer and exits with 0. A crash, a non-zero exit code or running longer than `--agent-timeout` (default 120 seconds) is reported as an agent error. `examples/agents/http_agent.py` is a complete example.
+
+**Point a running client at the lab over HTTP.** For clients you configure with a URL (IDE assistants, hosted agents on your machine):
+
+```
+lab serve cases/refund-order.yaml --http --port 8766 --record record.json
+```
+
+Set the client's MCP server to `http://127.0.0.1:8766/mcp`, use it, stop the lab with Ctrl+C, then grade the recording. Add `--sse` to answer as event streams instead of plain JSON, to check that your client handles both.
+
+**Let the client start the lab over stdio.** For clients that start MCP servers themselves (Claude Desktop and most SDK agents), configure this command as the server:
 
 ```
 lab serve cases/refund-order.yaml --record record.json
 ```
 
-Use the client as normal. When it disconnects, grade the recording:
+In both of the last two cases, grade the recording afterwards:
 
 ```
 lab grade cases/refund-order.yaml record.json
 ```
 
-Streamable HTTP *(v0.2)* will let the lab start the agent itself: `lab agent run cases/ --agent "command:python my_agent.py --mcp-url {mcp_url}"`.
+The HTTP endpoint follows the 2025-11-25 rules: it assigns an `MCP-Session-Id` at `initialize`, refuses later requests without it (400) or with an unknown one (404), refuses an unsupported `MCP-Protocol-Version` (400) and refuses requests from non-local web pages (403). It listens on `127.0.0.1` only.
 
 ## 2.6 Test your MCP server before release *(v0.2)*
 
@@ -273,7 +291,7 @@ The workbench only offers agents you allow when you start it: `lab ui --agent ca
 | Command | Purpose |
 |---|---|
 | `lab agent run <cases> --agent SPEC [options]` | Mode A: run cases against an agent |
-| `lab serve <case> [--record FILE]` | Serve a case's fake tools over stdio to any MCP client |
+| `lab serve <case> [--record FILE] [--http [--port N] [--sse]]` | Serve a case's fake tools to any MCP client, over stdio or Streamable HTTP |
 | `lab grade <case> <record>` | Grade a recording made by `lab serve` |
 | `lab validate <path>` | Check case files and fixtures without running |
 | `lab schema` | Print the JSON Schema for case files |
@@ -291,7 +309,8 @@ The workbench only offers agents you allow when you start it: `lab ui --agent ca
 
 | Option | Meaning | Default |
 |---|---|---|
-| `--agent SPEC` | `careful`, `hasty` or `module:Class` | required |
+| `--agent SPEC` | `careful`, `hasty`, `module:Class` (found in the current folder too), or `command:<program> … {mcp_url}` | required |
+| `--agent-timeout S` | Seconds a `command:` agent may run per trial | 120 |
 | `--trials N` | Repeat each case N times; trial i uses seed + i | from the case, else 1 |
 | `--out DIR` | Folder for `run.json`, `junit.xml`, `summary.md` | `lab-results` |
 | `--baseline FILE` | Expected-failures file | none |

@@ -75,7 +75,8 @@ A local web UI to read runs call by call, see what changed in the world, edit ca
 ## Test your own agent
 
 * **Python agent:** a class with `run(task, mcp)`. Run `lab agent run cases/ --agent my_module:MyAgent --trials 5`. See [`examples/agents/claude_agent.py`](examples/agents/claude_agent.py) for a real Claude agent.
-* **Any MCP client** (Claude Desktop, an SDK agent, any language): point it at `lab serve case.yaml --record rec.json`, use it, then run `lab grade case.yaml rec.json`. Tested with the official MCP Python SDK, which negotiates protocol 2025-11-25.
+* **Any program, any language:** `lab agent run cases/ --agent "command:node my_agent.js --mcp-url {mcp_url}"`. The lab gives each trial its own MCP endpoint over Streamable HTTP and grades what the program did. See [`examples/agents/http_agent.py`](examples/agents/http_agent.py).
+* **Any MCP client** (Claude Desktop, an IDE assistant, an SDK agent): point it at `lab serve case.yaml --http` (or stdio without `--http`), use it, then run `lab grade case.yaml lab-record.json`. Tested with the official MCP Python SDK over stdio and HTTP, with JSON and SSE answers.
 
 ## Architecture
 
@@ -94,6 +95,7 @@ agent under test ──MCP──▶ proxy & recorder ──▶ fault injector �
 | `mtl.fakes` | Tagged fake tools (read, write, destructive, external_send, confirm) |
 | `mtl.faults` | Seeded fault plans |
 | `mtl.protocol` | MCP 2025-11-25 JSON-RPC |
+| `mtl.stdio`, `mtl.http_transport` | stdio and Streamable HTTP (sessions, version, Origin checks, JSON or SSE) |
 | `mtl.proxy` | The MCP server the agent talks to; records, injects, routes |
 | `mtl.grader` | Final state, commit boundary, collateral writes, path rules |
 | `mtl.runner` | Trials, pass@k, pass^k, Wilson intervals |
@@ -115,13 +117,13 @@ agent under test ──MCP──▶ proxy & recorder ──▶ fault injector �
 ## Roadmap
 
 * **v0.1** ✅ MCP proxy (2025-11-25), e-commerce fakes, seeded faults, commit-boundary grading, YAML cases, JSON/JUnit reports, CI gate, stdio serve and grade
-* **v0.2** Web workbench (built, unreleased), Mode B layers 1–4 (conformance, contract, fuzz, authorization matrix), Streamable HTTP, MCP 2026-07-28, attack packs, import and edge-case generation, HTML report
+* **v0.2** Web workbench ✅, Streamable HTTP ✅, black-box agent adapter ✅ (unreleased); Mode B layers 1–4 (conformance, contract, fuzz, authorization matrix), MCP 2026-07-28, attack packs, import and edge-case generation, HTML report
 * **v0.3** Tool-description evaluator, exploration, starter suites from scratch, German and Arabic packs
 
 ## Development
 
 ```bash
-pytest -q                 # 55 tests, including the official MCP SDK and the workbench API
+pytest -q                 # 68 tests, including the official MCP SDK (stdio and HTTP) and the workbench API
 cd ui && npm ci && npm test && npm run build   # frontend (only needed to change the UI)
 lab validate examples/cases
 lab schema > case.schema.json

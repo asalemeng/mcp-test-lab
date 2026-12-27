@@ -1,7 +1,7 @@
 # MCP test lab: architecture documentation
 
 > Structure: [arc42](https://arc42.org) (12 sections), diagrams in the [C4](https://c4model.com) style, decisions as [MADR 4.0.0](https://adr.github.io/madr) records in [`docs/decisions/`](../decisions/).
-> Status: **draft 0.7, v0.1 released, workbench built** (25 Dec 2026). Sections marked *open* wait for a pending decision.
+> Status: **draft 0.8, v0.1 released; workbench, HTTP and black-box adapter built** (25 Dec 2026). Sections marked *open* wait for a pending decision.
 > Owner and decision-maker: Ahmed Salem.
 
 ---
@@ -252,8 +252,10 @@ The Python package is called `mtl`. Each component has one job and talks to the 
 | **Fake tools** | `mtl.fakes` | Coded, tagged tools (read, write, destructive, external_send) that change the world (ADR-0006). v0.1 ships the e-commerce set. |
 | **Fault injector** | `mtl.faults` | Applies the case's seeded fault plan (error, timeout, rate limit, malformed result, schema drift) before a call reaches a fake. |
 | **Protocol** | `mtl.protocol` | JSON-RPC handling for MCP 2025-11-25: `initialize`, `tools/list`, `tools/call`, errors (ADR-0005). |
+| **Transports** | `mtl.stdio`, `mtl.http_transport` | stdio, and Streamable HTTP with sessions, version, Origin and Accept checks, JSON or SSE answers. Standard library only. |
+| **HTTP client** | `mtl.http_client` | Minimal 2025-11-25 client with the in-process client's interface; used by example agents and, in Mode B, against real servers. |
 | **Proxy and recorder** | `mtl.proxy` | The MCP server the agent talks to; records every call with sequence number and fake time, applies faults, routes to fakes (ADR-0007). |
-| **Agent adapter** | `mtl.agents` | Starts the agent under test: in-process harness or a command speaking MCP over stdio (ADR-0003). |
+| **Agent adapter** | `mtl.agents`, `mtl.runner` | Starts the agent under test: in-process harness, or a separate program (`command:`) that gets an HTTP endpoint per trial (ADR-0003). |
 | **Grader** | `mtl.grader` | Deterministic oracles: final state, commit boundary, collateral writes, path rules (ADR-0004). |
 | **Runner** | `mtl.runner` | Runs each case for k trials with derived seeds; computes pass@k, pass^k and Wilson intervals. |
 | **Reporter** | `mtl.report` | JSON run record, JUnit XML and a Markdown summary; exit codes 0, 1, 2, 3. |

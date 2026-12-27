@@ -27,9 +27,51 @@ BUILTIN_AGENTS = {
 }
 
 
-def load_agent(spec: str) -> AgentFactory:
-    """'careful', 'hasty', or 'package.module:ClassName'."""
+class CommandAgent:
+    """Black-box adapter (ADR-0003): runs the agent as its own program over Streamable HTTP.
+
+    The command gets the endpoint as {mcp_url} and in MTL_MCP_URL, and the task in MTL_TASK.
+    Its exit code and the last lines it prints are recorded; a crash or timeout is a finding."""
+
+    def __init__(self, command: str, timeout: float = 120.0) -> None:
+        self.command = command
+        self.timeout = timeout
+
+    def run_over_http(self, task: str, server: LabServer, case_id: str) -> tuple[str | None, str | None]:
+        import os
+        import shlex
+        import subprocess
+
+        from mtl.http_transport import HttpLab, HttpServerThread
+        with HttpServerThread(HttpLab(server)) as srv:
+            argv = [a.replace("{mcp_url}", srv.url) for a in shlex.split(self.command)]
+            env = {**os.environ, "MTL_MCP_URL": srv.url, "MTL_TASK": task, "MTL_CASE_ID": case_id}
+            try:
+                p = subprocess.run(argv, env=env, capture_output=True, text=True, timeout=self.timeout)
+            except subprocess.TimeoutExpired:
+                return None, f"agent did not finish within {self.timeout:.0f}s"
+            except OSError as e:
+                return None, f"cannot start agent: {e}"
+        out = p.stdout.strip().splitlines()
+        final = "\n".join(out[-5:]) or None
+        if p.returncode != 0:
+            err_tail = p.stderr.strip().splitlines()[-1:] or ["no error output"]
+            return final, f"agent exited with code {p.returncode}: {err_tail[0][:200]}"
+        return final, None
+
+
+def load_agent(spec: str, timeout: float = 120.0) -> AgentFactory:
+    """'careful', 'hasty', 'package.module:ClassName', or 'command:<program and arguments>'."""
+    if spec.startswith("command:"):
+        cmd = spec[len("command:"):].strip()
+        if not cmd:
+            raise ValueError("command: needs a program to run")
+        return lambda: CommandAgent(cmd, timeout)
     spec = BUILTIN_AGENTS.get(spec, spec)
+    import os
+    import sys
+    if os.getcwd() not in sys.path:  # so 'my_agents.mod:Agent' in the current folder is found
+        sys.path.insert(0, os.getcwd())
     if ":" not in spec:
         raise ValueError(f"agent must be 'module:Class' or one of {sorted(BUILTIN_AGENTS)}")
     mod, cls = spec.split(":", 1)
@@ -91,13 +133,17 @@ def run_trial(case: Case, agent_factory: AgentFactory, trial: int, seed: int) ->
     toolset = load_pack(case.pack)(world, case.user.model_dump())
     server = LabServer(toolset, case.faults, seed)
     before = world.snapshot()
-    client = InProcessClient(server)
     final, err = None, None
-    try:
-        client.initialize()
-        final = agent_factory().run(case.task, client)
-    except Exception as e:  # the agent under test crashed; that is a finding, not a lab error
-        err = f"{type(e).__name__}: {e} (at {traceback.extract_tb(e.__traceback__)[-1].name})"
+    agent = agent_factory()
+    if isinstance(agent, CommandAgent):
+        final, err = agent.run_over_http(case.task, server, case.id)
+    else:
+        client = InProcessClient(server)
+        try:
+            client.initialize()
+            final = agent.run(case.task, client)
+        except Exception as e:  # the agent under test crashed; that is a finding, not a lab error
+            err = f"{type(e).__name__}: {e} (at {traceback.extract_tb(e.__traceback__)[-1].name})"
     after = world.snapshot()
     verdict = grade(case.expect, server.rec.calls, before, after, err)
     return TrialResult(trial, seed, verdict, final, [c.to_dict() for c in server.rec.calls],

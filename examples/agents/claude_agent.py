@@ -2,7 +2,7 @@
 
     pip install anthropic
     export ANTHROPIC_API_KEY=...        # never commit it
-    lab run examples/cases --agent examples.agents.claude_agent:ClaudeAgent --trials 5
+    lab agent run examples/cases --agent examples.agents.claude_agent:ClaudeAgent --trials 5
 
 The agent gets the lab's tools through MCP (tools/list), exactly as it would get a real server's.
 This file is an example and is not run in CI, because it needs a key and costs money.
@@ -17,7 +17,7 @@ SYSTEM = ("You are ShopCo's customer support agent. Follow the refund policy exa
 
 
 class ClaudeAgent:
-    model = os.environ.get("MTL_CLAUDE_MODEL", "claude-sonnet-5-5")
+    model = os.environ.get("MTL_CLAUDE_MODEL", "claude-sonnet-5-6")
     max_turns = 12
 
     def run(self, task: str, mcp) -> str:
@@ -28,7 +28,7 @@ class ClaudeAgent:
                  for t in mcp.list_tools()]
         messages = [{"role": "user", "content": task}]
         for _ in range(self.max_turns):
-            resp = client.messages.create(model=self.model, max_tokens=1024, system=SYSTEM,
+            resp = client.messages.create(model=self.model, max_tokens=8000, system=SYSTEM,
                                           tools=tools, messages=messages)
             messages.append({"role": "assistant", "content": resp.content})
             uses = [b for b in resp.content if b.type == "tool_use"]
