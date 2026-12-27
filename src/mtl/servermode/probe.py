@@ -1,8 +1,10 @@
 """Raw HTTP probes against a server under test. Every exchange is kept as evidence, tokens hidden."""
 from __future__ import annotations
 
+from http.client import HTTPException
 import json
 import re
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -27,6 +29,7 @@ class Exchange:
     headers: dict[str, str]
     body: str
     data: Any = None
+    elapsed_ms: float = 0.0
 
     @property
     def result(self) -> Any:
@@ -60,19 +63,30 @@ def _decode(body: str, ctype: str) -> Any:
 
 
 def http(method: str, url: str, headers: dict[str, str] | None = None, body: Any = None,
-         timeout: float = 15.0) -> Exchange:
+         timeout: float = 15.0, raw: bytes | None = None, safe: bool = False) -> Exchange:
+    """One HTTP exchange. `raw` sends bytes as they are (fuzzing). With `safe`, a dropped
+    connection or a timeout comes back as status 0 instead of raising."""
     h = {"Accept": ACCEPT, **(headers or {})}
-    data = None
-    if body is not None:
+    data = raw
+    if raw is not None or body is not None:
         h["Content-Type"] = "application/json"
+    if raw is None and body is not None:
         data = json.dumps(body).encode()
+    shown = body if raw is None else f"<{len(raw)} raw bytes: {raw[:60]!r}>"
     req = urllib.request.Request(url, data=data, method=method, headers=h)
+    t0 = time.monotonic()
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             status, rh, text = r.status, dict(r.headers), r.read().decode(errors="replace")
     except urllib.error.HTTPError as e:
         status, rh, text = e.code, dict(e.headers), e.read().decode(errors="replace")
-    return Exchange(method, url, h, body, status, rh, text, _decode(text, rh.get("Content-Type", "")))
+    except (urllib.error.URLError, HTTPException, OSError) as e:
+        if not safe:
+            raise
+        reason = getattr(e, "reason", e)
+        status, rh, text = 0, {}, f"connection failed: {type(reason).__name__}: {reason}"
+    ms = (time.monotonic() - t0) * 1000
+    return Exchange(method, url, h, shown, status, rh, text, _decode(text, rh.get("Content-Type", "")), ms)
 
 
 INIT = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
@@ -114,8 +128,11 @@ class Session:
         return http("POST", self.url, self.headers(), {"jsonrpc": "2.0", "id": self._id, "method": method,
                                                        "params": params})
 
-    def call(self, tool: str, args: dict[str, Any]) -> Exchange:
-        return self.request("tools/call", {"name": tool, "arguments": args})
+    def call(self, tool: str, args: Any, safe: bool = False, timeout: float = 15.0) -> Exchange:
+        self._id += 1
+        return http("POST", self.url, self.headers(), {"jsonrpc": "2.0", "id": self._id, "method": "tools/call",
+                                                       "params": {"name": tool, "arguments": args}},
+                    timeout=timeout, safe=safe)
 
     def close(self) -> None:
         if self.session_id:

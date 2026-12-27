@@ -1,7 +1,7 @@
 # MCP test lab: architecture documentation
 
 > Structure: [arc42](https://arc42.org) (12 sections), diagrams in the [C4](https://c4model.com) style, decisions as [MADR 4.0.0](https://adr.github.io/madr) records in [`docs/decisions/`](../decisions/).
-> Status: **draft 0.9, v0.1 released; workbench, HTTP, black-box adapter and Mode B checks built** (25 Dec 2026). Sections marked *open* wait for a pending decision.
+> Status: **draft 0.10, v0.1 released; workbench, HTTP, black-box adapter and all five Mode B layers built** (27 Dec 2026). Sections marked *open* wait for a pending decision.
 > Owner and decision-maker: Ahmed Salem.
 
 ---
@@ -260,7 +260,9 @@ The Python package is called `mtl`. Each component has one job and talks to the 
 | **Runner** | `mtl.runner` | Runs each case for k trials with derived seeds; computes pass@k, pass^k and Wilson intervals. |
 | **Reporter** | `mtl.report` | JSON run record, JUnit XML and a Markdown summary; exit codes 0, 1, 2, 3. |
 | **CLI** | `mtl.cli` | `lab agent run`, `lab serve`, `lab grade`, `lab validate`, `lab schema`, `lab ui`. |
-| **Mode B engine** | `mtl.servermode` | Target file, raw HTTP probes with evidence and token redaction, transport, contract and authorization checks, server reports (ADR-0009, ADR-0010). |
+| **Mode B engine** | `mtl.servermode` | Target file, raw HTTP probes with evidence and token redaction, server start as a locked-down container or a local command, the six layers in order (conformance, transport, contract, annotation truth, fuzz, authorization) and server reports (ADR-0009, ADR-0010, ADR-0024). |
+| **Conformance bridge** | `mtl.servermode.conformance` | Runs the official MCP conformance suite through a token proxy on 127.0.0.1 and imports its checks (ADR-0024). |
+| **Fuzzer and annotation checker** | `mtl.servermode.fuzz`, `mtl.servermode.annotations` | Seeded inputs and malformed messages; state snapshots through read-only tools before and after each call (ADR-0024). |
 | **Workbench** | `mtl.ui` + `ui/` | Local web UI (ADR-0023): FastAPI API over the same loader, runner and reporter; React + TypeScript frontend shipped inside the package. |
 
 ---
@@ -409,6 +411,7 @@ flowchart TD
 | [0021](../decisions/0021-test-design-inputs-and-generation.md) | Test design inputs and generation (four ways in, human approval) | accepted |
 | [0022](../decisions/0022-sector-packs.md) | Sector packs as versioned, data-only extensions | accepted |
 | [0023](../decisions/0023-web-workbench.md) | A local web workbench in React + TypeScript, served by the lab | accepted |
+| [0024](../decisions/0024-mode-b-conformance-fuzz-annotations.md) | How Mode B runs the official suite, fuzzes inputs and checks annotations | proposed |
 
 ---
 

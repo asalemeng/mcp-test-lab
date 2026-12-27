@@ -100,7 +100,17 @@ def _server_run(a: argparse.Namespace) -> int:
     except CaseError as e:
         print(f"error: {e}", file=sys.stderr)
         return report.EXIT_CONFIG
-    run = ServerTester(target, unsafe_local=a.unsafe_local, log=print).execute()
+    skip = {x.strip() for x in (a.skip or "").split(",") if x.strip()}
+    unknown = skip - {"conformance", "transport", "contract", "fuzz", "authorization", "annotations"}
+    if unknown:
+        print(f"error: --skip: unknown layer {', '.join(sorted(unknown))}", file=sys.stderr)
+        return report.EXIT_CONFIG
+    if a.fuzz_cases:
+        target.fuzz.cases_per_tool = a.fuzz_cases
+    if a.seed is not None:
+        target.fuzz.seed = a.seed
+    run = ServerTester(target, unsafe_local=a.unsafe_local, skip=skip,
+                       log=lambda m: print(m, file=sys.stderr)).execute()
     out = write_all(run, a.out, a.fail_on)
     print(to_markdown(run, a.fail_on))
     print(f"Reports written to {out}/ (server-run.json, junit.xml, summary.md)")
@@ -138,13 +148,18 @@ def main(argv: list[str] | None = None) -> int:
 
     sv = sub.add_parser("server", help="Mode B: test an MCP server")
     svsub = sv.add_subparsers(dest="server_cmd", required=True)
-    sr = svsub.add_parser("run", help="run transport, contract and authorization checks against a server")
+    sr = svsub.add_parser("run", help="run conformance, transport, contract, fuzz, authorization and "
+                                      "annotation checks against a server")
     sr.add_argument("--target", required=True, help="target.yaml")
     sr.add_argument("--out", default="lab-results/server", help="output folder")
     sr.add_argument("--fail-on", default="high", choices=["low", "medium", "high", "critical"],
                     help="lowest finding severity that fails the gate")
     sr.add_argument("--unsafe-local", action="store_true",
                     help="allow the target's start command to run on this machine (ADR-0010)")
+    sr.add_argument("--skip", help="layers to leave out, comma-separated: conformance, transport, contract, "
+                                   "fuzz, authorization, annotations")
+    sr.add_argument("--fuzz-cases", type=int, help="fuzz inputs per tool (default 30, or fuzz.cases_per_tool)")
+    sr.add_argument("--seed", type=int, help="fuzz seed; the same seed gives the same inputs")
     sr.set_defaults(fn=_server_run)
 
     v = sub.add_parser("validate", help="check case files")

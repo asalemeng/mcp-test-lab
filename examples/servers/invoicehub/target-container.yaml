@@ -1,0 +1,19 @@
+# Mode B target: InvoiceHub in a locked-down Docker container (ADR-0010). No --unsafe-local needed.
+# Build the image once:  docker build -t invoicehub:lab examples/servers/invoicehub
+name: InvoiceHub (demo, container)
+url: http://127.0.0.1:8800/mcp
+start:
+  container:
+    image: invoicehub:lab
+    args: [python, server.py, --host, 0.0.0.0, --port, "{port}"]
+    # add --fixed to the args to test the fixed server
+allow_writes: true
+allow_destructive: true   # the lab starts a new container before each destructive probe
+write_scope: invoices:write
+identities:
+  acme-admin:   {tenant: acme,   token: acme-rw,   scopes: [invoices:read, invoices:write]}
+  acme-reader:  {tenant: acme,   token: acme-ro,   scopes: [invoices:read]}
+  globex-admin: {tenant: globex, token: globex-rw, scopes: [invoices:read, invoices:write]}
+tenants:
+  acme:   {owns: {invoice_id: [INV-1001, INV-1002]}}
+  globex: {owns: {invoice_id: [INV-2001]}}

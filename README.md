@@ -6,7 +6,7 @@ AI agents now refund orders, send emails and change databases through MCP tools.
 
 ![A careful agent passes all 9 cases; a hasty agent is caught in all 9](docs/images/demo.png)
 
-> **Status: v0.1.0 released; v0.2 in progress.** Mode A (test an AI agent) works. Mode B (test an MCP server) checks transport, contract and authorization today; fuzzing and conformance follow.
+> **Status: v0.1.0 released; v0.2 in progress.** Mode A (test an AI agent) works. Mode B (test an MCP server) runs all five layers: (1) the official conformance suite and transport rules, (2) contract, (3) fuzzing, (4) authorization and (5) annotation truth.
 
 | | Mode A: test an AI agent | Mode B: test an MCP server *(v0.2, in progress)* |
 |---|---|---|
@@ -85,7 +85,19 @@ lab server run --target examples/servers/invoicehub/target.yaml --unsafe-local  
 lab server run --target examples/servers/invoicehub/target-fixed.yaml --unsafe-local  # exit 0: clean
 ```
 
-[`examples/servers/invoicehub`](examples/servers/invoicehub/) is a small multi-tenant MCP server with ten planted flaws, such as one company reading another's invoices or a "read-only" tool that writes; `--fixed` switches every flaw off. The lab finds them with transport, contract and authorization checks, each finding with evidence (tokens hidden) and the OWASP MCP, Agentic and LLM Top 10 entries it relates to.
+[`examples/servers/invoicehub`](examples/servers/invoicehub/) is a small multi-tenant MCP server with ten planted flaws, such as one company reading another's invoices or a "read-only" tool that writes; `--fixed` switches every flaw off. The lab finds all ten, each finding with evidence (tokens hidden) and the OWASP MCP, Agentic and LLM Top 10 entries it relates to:
+
+| Layer | Vulnerable | Fixed |
+|---|---|---|
+| 1 · Conformance (official MCP suite, through a token proxy) | 1 finding | clean |
+| 1 · Transport | 2 | clean |
+| 2 · Contract | 16 | clean |
+| 3 · Robustness (seeded fuzzing) | 5 | clean |
+| 4 · Authorization (multi-tenant matrix, scopes) | 9 | clean |
+| 5 · Annotation truth (does "read-only" really change nothing?) | 1 | clean |
+| **All 86 checks** | **34 findings, exit 1** | **0 findings, exit 0** |
+
+Servers under test can run in a locked-down Docker container (`start.container` in the target file: not root, no capabilities, read-only file system, localhost only), so no `--unsafe-local` is needed. See [`target-container.yaml`](examples/servers/invoicehub/target-container.yaml).
 
 ## Architecture
 
@@ -126,13 +138,13 @@ agent under test ──MCP──▶ proxy & recorder ──▶ fault injector �
 ## Roadmap
 
 * **v0.1** ✅ MCP proxy (2025-11-25), e-commerce fakes, seeded faults, commit-boundary grading, YAML cases, JSON/JUnit reports, CI gate, stdio serve and grade
-* **v0.2** Web workbench ✅, Streamable HTTP ✅, black-box agent adapter ✅, Mode B transport, contract and authorization checks ✅ (unreleased); Mode B conformance suite, fuzzing, annotation truth, workbench screens, MCP 2026-07-28, attack packs, import and edge-case generation, HTML report
+* **v0.2** Web workbench ✅, Streamable HTTP ✅, black-box agent adapter ✅, Mode B conformance suite, transport, contract, fuzzing, authorization and annotation truth ✅ (unreleased); Mode B workbench screens, MCP 2026-07-28, attack packs, import and edge-case generation, HTML report
 * **v0.3** Tool-description evaluator, exploration, starter suites from scratch, German and Arabic packs
 
 ## Development
 
 ```bash
-pytest -q                 # 109 tests, including the official MCP SDK (stdio and HTTP) and the workbench API
+pytest -q                 # 127 tests, including the official MCP SDK, the official conformance suite, Docker and the workbench API
 cd ui && npm ci && npm test && npm run build   # frontend (only needed to change the UI)
 lab validate examples/cases
 lab schema > case.schema.json

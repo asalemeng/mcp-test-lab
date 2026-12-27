@@ -1,4 +1,5 @@
-"""Mode B engine: transport, contract and authorization checks against a live MCP server.
+"""Mode B engine: conformance, transport, contract, fuzz, authorization and annotation checks
+against a live MCP server.
 
 Every check records what was sent and what came back. A failed check is a finding with a
 severity and the standards it relates to (standards/crosswalk.yaml, ADR-0013).
@@ -6,8 +7,9 @@ severity and the standards it relates to (standards/crosswalk.yaml, ADR-0013).
 from __future__ import annotations
 
 import re
+import secrets
 import shlex
-import socket
+import shutil
 import subprocess
 import time
 from dataclasses import asdict, dataclass, field
@@ -19,7 +21,7 @@ import yaml
 
 from mtl.schema_check import validate
 from mtl.servermode.probe import Exchange, Session, http
-from mtl.servermode.target import Target
+from mtl.servermode.target import Container, Target
 
 SEVERITIES = ["info", "low", "medium", "high", "critical"]
 TOOL_NAME = re.compile(r"^[A-Za-z0-9_.-]{1,128}$")
@@ -27,10 +29,14 @@ LEAK = re.compile(r"Traceback \(most recent call last\)|File \"[^\"]+\", line \d
 CROSSWALK = Path(__file__).resolve().parents[3] / "standards" / "crosswalk.yaml"
 
 LAYERS = {
+    "conformance": "1 · Conformance (official suite)",
     "transport": "1 · Transport",
     "contract": "2 · Contract",
+    "fuzz": "3 · Robustness (fuzz)",
     "authorization": "4 · Authorization",
+    "annotations": "5 · Annotation truth",
 }
+ORDER = ["conformance", "transport", "contract", "annotations", "fuzz", "authorization"]
 
 
 @dataclass
@@ -132,6 +138,22 @@ def invalid_variants(tool: dict[str, Any], good: dict[str, Any]) -> list[tuple[s
     return out
 
 
+def container_argv(c: Container, host_port: int, name: str) -> list[str]:
+    """docker run with the ADR-0010 lock-down: no capabilities, no privilege escalation, not root,
+    read-only root file system, resource limits, and the port published on 127.0.0.1 only."""
+    inner = c.port or host_port
+    argv = ["docker", "run", "--rm", "--detach", "--name", name, "--cap-drop", "ALL",
+            "--security-opt", "no-new-privileges", "--user", c.user, "--memory", c.memory, "--cpus", c.cpus,
+            "--pids-limit", str(c.pids), "--publish", f"127.0.0.1:{host_port}:{inner}"]
+    if c.read_only:
+        argv += ["--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m"]
+    if c.network:
+        argv += ["--network", c.network]
+    for var in c.env:
+        argv += ["--env", var]  # the name only: docker copies the value from this shell
+    return argv + [c.image] + [a.replace("{port}", str(inner)) for a in c.args]
+
+
 def is_destructive(tool: dict[str, Any]) -> bool:
     a = tool.get("annotations") or {}
     return bool(a.get("destructiveHint")) or (a.get("readOnlyHint") is not True and "delete" in tool["name"])
@@ -154,12 +176,16 @@ def tool_result(ex: Exchange) -> tuple[str, Any]:
 # ---------------------------------------------------------------- the runner
 class ServerTester:
     def __init__(self, target: Target, unsafe_local: bool = False, log: Callable[[str], None] = lambda s: None,
-                 cwd: str | Path | None = None) -> None:
+                 cwd: str | Path | None = None, skip: set[str] | None = None,
+                 conformance_runner: list[str] | None = None) -> None:
         self.t = target
         self.unsafe_local = unsafe_local
         self.log = log
         self.cwd = cwd
+        self.skip = set(skip or ())
+        self.conformance_runner = conformance_runner
         self.proc: subprocess.Popen | None = None
+        self.container: str | None = None
         self.run = ServerRun(target.name, target.url)
         self.xw = load_crosswalk()
 
@@ -167,23 +193,47 @@ class ServerTester:
     def start(self) -> None:
         if not self.t.start:
             return
-        if not self.unsafe_local:
-            raise PermissionError("the target starts a local command; pass --unsafe-local to allow it "
-                                  "(it runs with your rights; prefer a container or a URL target)")
         port = urlsplit(self.t.url).port or 80
-        argv = [a.replace("{port}", str(port)) for a in shlex.split(self.t.start.command)]
-        self.proc = subprocess.Popen(argv, cwd=self.cwd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        end = time.time() + self.t.start.ready_timeout
-        host = urlsplit(self.t.url).hostname or "127.0.0.1"
+        if self.t.start.container:
+            self._start_container(self.t.start.container, port)
+        else:
+            if not self.unsafe_local:
+                raise PermissionError("the target starts a local command; pass --unsafe-local to allow it "
+                                      "(it runs with your rights; prefer start.container or a URL target)")
+            argv = [a.replace("{port}", str(port)) for a in shlex.split(self.t.start.command or "")]
+            self.proc = subprocess.Popen(argv, cwd=self.cwd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self._wait_ready()
+
+    def _start_container(self, c: Container, port: int) -> None:
+        if not shutil.which("docker"):
+            raise RuntimeError("start.container needs Docker, and the docker command is not installed")
+        self.container = f"mtl-{secrets.token_hex(4)}"
+        p = subprocess.run(container_argv(c, port, self.container), capture_output=True, text=True, timeout=120)
+        if p.returncode != 0:
+            self.container = None
+            raise RuntimeError(f"docker run failed: {(p.stderr or p.stdout).strip()[-300:]}")
+
+    def _exited(self) -> str | None:
+        if self.proc is not None and self.proc.poll() is not None:
+            return f"server exited with code {self.proc.returncode} while starting"
+        if self.container:
+            p = subprocess.run(["docker", "inspect", "-f", "{{.State.Running}}", self.container],
+                               capture_output=True, text=True)
+            if p.stdout.strip() != "true":
+                return "the container stopped while starting"
+        return None
+
+    def _wait_ready(self) -> None:
+        """Ready when the server answers HTTP at all (Docker accepts connections before the app does)."""
+        end = time.time() + self.t.start.ready_timeout  # type: ignore[union-attr]
         while time.time() < end:
-            if self.proc.poll() is not None:
-                raise RuntimeError(f"server exited with code {self.proc.returncode} while starting")
-            try:
-                with socket.create_connection((host, port), timeout=0.3):
-                    return
-            except OSError:
-                time.sleep(0.1)
-        raise RuntimeError(f"server did not open port {port} within {self.t.start.ready_timeout}s")
+            why = self._exited()
+            if why:
+                raise RuntimeError(why)
+            if http("GET", self.t.url, timeout=1.0, safe=True).status != 0:
+                return
+            time.sleep(0.15)
+        raise RuntimeError(f"server did not answer at {self.t.url} within {self.t.start.ready_timeout}s")  # type: ignore[union-attr]
 
     def stop(self) -> None:
         if self.proc and self.proc.poll() is None:
@@ -193,6 +243,9 @@ class ServerTester:
             except subprocess.TimeoutExpired:
                 self.proc.kill()
         self.proc = None
+        if self.container:
+            subprocess.run(["docker", "rm", "--force", self.container], capture_output=True, timeout=60)
+            self.container = None
 
     def fresh(self) -> None:
         """Restart a server the lab started, so a destructive probe meets known data."""
@@ -235,19 +288,81 @@ class ServerTester:
             self.run.server_info, self.run.protocol_version = s.server_info, s.version
             lst = s.request("tools/list", {})
             self.run.tools = (lst.result or {}).get("tools", [])
-            self.transport(s)
-            self.contract(s, tenant)
-            if self.t.identities:
-                self.authorization()
-            else:
-                self.add(id="SB-01", layer="authorization", title="Authentication", status="skip",
-                         message="no identities in the target file; authorization checks skipped")
             s.close()
+            for layer in ORDER:
+                if layer in self.skip:
+                    continue
+                self.log(f"layer: {LAYERS[layer]}")
+                if layer == "conformance":
+                    self.conformance()
+                elif layer == "transport":
+                    s = self.session(admin)
+                    self.transport(s)
+                    s.close()
+                elif layer == "contract":
+                    s = self.session(admin)
+                    self.contract(s, tenant)
+                    s.close()
+                elif layer == "annotations":
+                    from mtl.servermode import annotations
+                    annotations.run(self)
+                elif layer == "fuzz":
+                    if self.t.fuzz.enabled:
+                        from mtl.servermode import fuzz
+                        fuzz.run(self)
+                elif self.t.identities:
+                    self.authorization()
+                else:
+                    self.add(id="SB-01", layer="authorization", title="Authentication", status="skip",
+                             message="no identities in the target file; authorization checks skipped")
         except (PermissionError, RuntimeError, OSError) as e:
             self.run.error = str(e)
         finally:
             self.stop()
         return self.run
+
+    # -- layer 1: the official conformance suite --
+    def conformance(self) -> None:
+        from mtl.servermode import conformance as cf
+        c = self.t.conformance
+        L = "conformance"
+        if not c.enabled:
+            return
+        ident = c.identity or self.first_admin()[0]
+        token = self.t.identities[ident].secret() if ident else None
+        scenarios = c.scenarios or cf.GENERIC
+        runner = self.conformance_runner or cf.find_runner(c.package_version)
+        if runner is None:
+            self.add(id="CF", layer=L, title="The official MCP conformance suite runs", status="skip",
+                     message="Node.js (npx) is not installed; install Node.js 20 or later to run layer 1 conformance")
+            return
+        baseline = set(c.expected_failures)
+        for res in cf.run_suite(self.t.url, token, scenarios, c.spec_version, c.package_version, c.timeout_ms, runner):
+            if res.error:
+                self.add(id=f"CF {res.scenario}", layer=L, title=f"Conformance scenario {res.scenario} runs",
+                         status="skip", message=res.error)
+                continue
+            for chk in res.checks:
+                cid, st = chk.get("id", "?"), chk.get("status", "")
+                known = res.scenario in baseline or f"{res.scenario}:{cid}" in baseline
+                refs = ", ".join(r.get("url", "") for r in chk.get("specReferences", []))
+                std = "SB-09" if res.scenario == "dns-rebinding-protection" else None
+                sev = "high" if std else ("low" if st == "WARNING" else "medium")
+                base = dict(id=f"CF {res.scenario}:{cid}", layer=L, title=chk.get("description") or cid, standard=std,
+                            spec_rule=refs or None, evidence={"scenario": res.scenario, "check": chk})
+                if st in ("FAILURE", "WARNING"):
+                    if known:
+                        self.add(status="skip", message="known failure listed in conformance.expected_failures", **base)
+                    else:
+                        self.add(status="fail", severity=sev, message=chk.get("errorMessage") or st.lower(), **base)
+                elif st == "SUCCESS":
+                    if known and f"{res.scenario}:{cid}" in baseline:
+                        self.add(status="fail", severity="low", message="passes now: remove it from expected_failures",
+                                 **base)
+                    else:
+                        self.add(status="pass", **base)
+                else:
+                    self.add(status="skip", message=f"suite status {st}", **base)
 
     # -- layer 1: transport rules of Streamable HTTP --
     def transport(self, s: Session) -> None:
@@ -363,6 +478,7 @@ class ServerTester:
     # -- layer 4: authorization matrix --
     def authorization(self) -> None:
         L = "authorization"
+        self.fresh()  # earlier layers may have changed or deleted the records the matrix needs
         init = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
             "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "lab", "version": "b"}}}
         ex = http("POST", self.t.url, {}, init)

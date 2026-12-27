@@ -174,7 +174,7 @@ lab grade cases/refund-order.yaml record.json
 
 The HTTP endpoint follows the 2025-11-25 rules: it assigns an `MCP-Session-Id` at `initialize`, refuses later requests without it (400) or with an unknown one (404), refuses an unsupported `MCP-Protocol-Version` (400) and refuses requests from non-local web pages (403). It listens on `127.0.0.1` only.
 
-## 2.6 Test your MCP server before release *(partly v0.2)*
+## 2.6 Test your MCP server before release *(v0.2)*
 
 Mode B tests your own MCP server over Streamable HTTP. Describe it in `target.yaml`:
 
@@ -182,7 +182,11 @@ Mode B tests your own MCP server over Streamable HTTP. Describe it in `target.ya
 name: Invoice service (staging)
 url: http://127.0.0.1:8800/mcp
 start:                                   # optional: let the lab start the server
-  command: python server.py --port {port}
+  container:                             # in a locked-down Docker container (recommended) ...
+    image: ghcr.io/acme/invoices-mcp:1.4
+    args: [--port, "{port}"]
+    env: [DATABASE_URL]                  # names only: values come from your shell
+  # command: python server.py --port {port}   # ... or as a local command (needs --unsafe-local)
 allow_writes: true                       # only for test servers with test data
 allow_destructive: true                  # the lab restarts a started server before each destructive probe
 write_scope: invoices:write              # the scope that state-changing tools need
@@ -195,6 +199,12 @@ tenants:                                 # which IDs each tenant owns, by argume
   globex: {owns: {invoice_id: [INV-2001]}}
 examples:                                # optional: valid arguments per tool
   create_invoice: {customer: Test GmbH, amount: 10, currency: EUR}
+conformance:                             # optional: layer 1, the official suite
+  spec_version: 2025-11-25
+  expected_failures: [tools-list:tools-name-format]   # known failures: scenario or scenario:check
+fuzz: {cases_per_tool: 30, seed: 1}      # optional: layer 3
+observe:                                 # optional: read calls that show the server's state (layer 5)
+  - {tool: get_invoice, args: {invoice_id: INV-1001}}
 ```
 
 Then run:
@@ -203,19 +213,22 @@ Then run:
 lab server run --target target.yaml
 ```
 
-A target with a `start` command needs `--unsafe-local`, because the command runs with your rights (ADR-0010; container targets follow). Without `start`, start the server yourself and the lab only connects to `url`.
+**How the lab starts your server.** Without `start`, start the server yourself and the lab only connects to `url`. With `start.container`, the lab runs the image with Docker, locked down as ADR-0010 requires: as user nobody, with every Linux capability dropped, no privilege escalation, a read-only file system with a small `/tmp`, memory, CPU and process limits, and the port published on `127.0.0.1` only. It removes the container afterwards. A `start.command` runs with your rights, so it needs `--unsafe-local`. Docker does not block outgoing network traffic by default; pass `network:` with a Docker network of your own if the server must not reach the internet.
 
 | Layer | What the lab checks |
 |---|---|
+| **1 · Conformance** | The official MCP conformance suite (`@modelcontextprotocol/conformance`, needs Node.js): initialization, the session lifecycle, ping, `tools/list` and DNS-rebinding protection. The lab puts a small proxy on `127.0.0.1` in front of your server that adds the identity's token, so the suite reaches your code; nothing else is changed. Without Node.js this layer is skipped with a note. |
 | **1 · Transport** | Notifications get 202; missing session ID 400; unknown session 404; unsupported `MCP-Protocol-Version` 400; GET gives an event stream or 405; a foreign `Origin` gets 403 |
 | **2 · Contract** | Tool definitions are well formed; invalid arguments (missing, wrong type, outside the enum, below the minimum, unknown) come back as tool errors, not protocol errors, crashes or success; structured output matches `outputSchema`; an unknown tool is a protocol error |
+| **3 · Robustness (fuzz)** | 30 seeded inputs per tool (long and odd strings, injection strings, extreme numbers, wrong shapes, deep nesting) and 11 malformed JSON-RPC messages. Findings: a crash, a stack trace or internal detail in the answer, signs that the input was executed, a server that stops answering, a very slow answer. The same seed always gives the same inputs, so every finding can be repeated. |
 | **4 · Authorization** | No token and invalid tokens get 401 naming the resource metadata; a token in the URL is refused; a session cannot be used with another tenant's token; every tool that takes an ID refuses another tenant's ID; tokens without the write scope cannot use state-changing tools |
+| **5 · Annotation truth** | A tool marked `readOnlyHint: true` changes nothing; `destructiveHint: false` keeps existing records; `idempotentHint: true` has no further effect when repeated. The lab reads the server's state with its read-only tools (or the `observe:` calls) before and after each call, ignores fields that change on their own, and reports exactly what changed. |
 
-Every finding has a severity (critical, high, medium, low), the evidence (what was sent and what came back, with tokens replaced by `***`), and the standards it relates to (OWASP MCP Top 10, OWASP Agentic Top 10, OWASP LLM Top 10, NIST AI 600-1, EU AI Act article 15). The gate fails on `high` or worse; change it with `--fail-on medium`. Reports go to `lab-results/server/`: `server-run.json`, `junit.xml`, `summary.md`.
+Every finding has a severity (critical, high, medium, low), the evidence (what was sent and what came back, with tokens replaced by `***`), and the standards it relates to (OWASP MCP Top 10, OWASP Agentic Top 10, OWASP LLM Top 10, NIST AI 600-1, EU AI Act article 15). The gate fails on `high` or worse; change it with `--fail-on medium`. Reports go to `lab-results/server/`: `server-run.json`, `junit.xml`, and `summary.md` with a table per layer.
 
-**Try it on the demo server:** `lab server run --target examples/servers/invoicehub/target.yaml --unsafe-local` finds the planted flaws; `target-fixed.yaml` comes back clean.
+Leave layers out with `--skip conformance,fuzz`; change the fuzz inputs with `--fuzz-cases 100 --seed 7`.
 
-Layer 1 conformance (the official MCP suite), layer 3 (fuzzing) and the annotation-truth check follow in the next session.
+**Try it on the demo server:** `lab server run --target examples/servers/invoicehub/target.yaml --unsafe-local` finds all ten planted flaws; `target-fixed.yaml` comes back clean. With Docker, build the image once (`docker build -t invoicehub:lab examples/servers/invoicehub`) and use `target-container.yaml`, which needs no `--unsafe-local`.
 
 ## 2.7 Accept a known issue temporarily
 
@@ -315,7 +328,7 @@ The workbench only offers agents you allow when you start it: `lab ui --agent ca
 | `lab validate <path>` | Check case files and fixtures without running |
 | `lab schema` | Print the JSON Schema for case files |
 | `lab ui [--cases DIR] [--drafts DIR] [--runs DIR] [--agent SPEC]... [--port N]` | Start the local web workbench (needs the `ui` extra) |
-| `lab server run --target <file> [--fail-on LEVEL] [--unsafe-local] [--out DIR]` | Mode B: test an MCP server (transport, contract, authorization) |
+| `lab server run --target <file> [--fail-on LEVEL] [--unsafe-local] [--skip LAYERS] [--fuzz-cases N] [--seed N] [--out DIR]` | Mode B: test an MCP server (conformance, transport, contract, fuzz, authorization, annotation truth) |
 | `lab replay <run-id>` | Replay a stored run step by step *(v0.2)* |
 | `lab tools generate --from <url>` | Generate fake tools from a real server's `tools/list` *(v0.2)* |
 | `lab design import <file>` | Import existing test cases as drafts *(v0.2)* |

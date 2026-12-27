@@ -129,16 +129,22 @@ Mode B, the black-box adapter, German and Arabic packs and the description evalu
 | TC-H-06 | A `command:` agent gets URL, task and case ID; its crash, exit code and timeout are agent errors | Negative | `tests/test_command_agent.py` |
 | TC-H-07 | The same agent logic gives the same verdicts in-process and over HTTP | Equivalence | `tests/test_command_agent.py` |
 
-## 3.3c Test conditions for Mode B, session 1
+## 3.3c Test conditions for Mode B
 
 | ID | Test condition | Technique | Where |
 |---|---|---|---|
-| TC-B-01 | Each planted InvoiceHub flaw (F1, F3 to F10) is found in the vulnerable server | Answer key | `tests/test_server_mode.py` |
+| TC-B-01 | Each of the ten planted InvoiceHub flaws (F1 to F10) is found in the vulnerable server | Answer key | `tests/test_server_mode.py` |
 | TC-B-02 | The fixed InvoiceHub produces no findings | Answer key | `tests/test_server_mode.py` |
 | TC-B-03 | No token appears anywhere in the reports | Security | `tests/test_server_mode.py` |
 | TC-B-04 | A local start command runs only with `--unsafe-local` | Security | `tests/test_server_mode.py` |
 | TC-B-05 | Unreachable servers are lab errors (exit 3); bad target files are setup errors (exit 2) | Negative | `tests/test_server_mode.py` |
-| TC-B-06 | Destructive probes run only when allowed, last, against a freshly started server | Contract | engine design, InvoiceHub run |
+| TC-B-06 | Destructive probes run only when allowed, last, against a freshly started server; the authorization layer always starts from the seed data | Contract | `tests/test_server_mode.py` |
+| TC-B-07 | Results of the official conformance suite become checks; a baselined failure is skipped and a baselined pass is reported as stale; without Node.js the layer is skipped with a reason | Contract, negative | `tests/test_server_layers.py` |
+| TC-B-08 | The token proxy adds the token and passes `Origin` through unchanged | Security | `tests/test_server_layers.py` |
+| TC-B-09 | The official suite passes on the fixed InvoiceHub and independently finds F9 in the vulnerable one | Answer key | `tests/test_server_layers.py` (runs when the suite is installed, as in CI) |
+| TC-B-10 | The same seed gives the same fuzz inputs; a different seed a different order; the seed is in the evidence | Determinism | `tests/test_server_layers.py` |
+| TC-B-11 | Records in lists are matched by ID, so reordering is not a change and counters are not records | Equivalence | `tests/test_server_layers.py` |
+| TC-B-12 | A container start uses every ADR-0010 lock-down flag, passes secrets by name only, needs no `--unsafe-local` and leaves no container behind | Security | `tests/test_server_layers.py` (Docker test runs in CI) |
 
 ## 3.3d Test conditions for the web workbench (ADR-0023)
 

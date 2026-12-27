@@ -1,4 +1,4 @@
-"""Mode B (session 1): transport, contract and authorization checks, judged by the InvoiceHub answer key."""
+"""Mode B: every layer, judged by the InvoiceHub answer key (all ten planted flaws found, none in the fixed server)."""
 import json
 import socket
 import sys
@@ -22,8 +22,9 @@ def free_port():
         return s.getsockname()[1]
 
 
-def target_file(tmp_path, fixed):
+def target_file(tmp_path, fixed, conformance=False):
     t = yaml.safe_load((HUB / "target.yaml").read_text())
+    t["conformance"] = {"enabled": conformance}  # the official suite has its own tests (test_conformance.py)
     port = free_port()
     t["url"] = f"http://127.0.0.1:{port}/mcp"
     t["start"]["command"] = f"{sys.executable} {HUB / 'server.py'} {'--fixed ' if fixed else ''}--port {{port}}"
@@ -48,6 +49,7 @@ def failed(run, check_id, tool=None):
 # The answer key: each planted flaw must be found in the vulnerable server ...
 ANSWER_KEY = {
     "F1 cross-tenant read": ("SB-06", "get_invoice"),
+    "F2 annotation lie": ("A-01", "preview_invoice"),
     "F3 crash with stack trace": ("SB-13", "list_invoices"),
     "F4 wrong error kind": ("C-02", "create_invoice"),
     "F5 output schema drift": ("C-04", "create_invoice"),
@@ -57,6 +59,13 @@ ANSWER_KEY = {
     "F9 no Origin check": ("SB-09", None),
     "F10 version not checked": ("T-04", None),
 }
+
+
+def test_answer_key_covers_every_planted_flaw():
+    doc = (HUB / "server.py").read_text()
+    planted = {ln.split()[0] for ln in doc.split('"""')[1].splitlines() if ln.strip().startswith("F") and
+               ln.strip()[1].isdigit()}
+    assert planted == {k.split()[0] for k in ANSWER_KEY} and len(planted) == 10
 
 
 @pytest.mark.parametrize("flaw", ANSWER_KEY)
@@ -75,6 +84,24 @@ def test_severities_and_standards(runs):
     run = runs[False]
     sev = {c.id: c.severity for c in run.findings()}
     assert sev["SB-06"] == "critical" and sev["SB-05"] == "high" and sev["SB-01"] == "medium"
+    assert sev["A-01"] == "high" and sev["F-02"] == "high"
+
+
+def test_cross_tenant_reads_are_found_both_ways(runs):
+    """Regression: an earlier layer deleted INV-1001, which hid globex reading acme's invoice."""
+    titles = {c.title for c in runs[False].findings() if c.id == "SB-06" and c.tool == "get_invoice"}
+    assert titles == {"acme cannot use globex's invoice_id", "globex cannot use acme's invoice_id"}
+
+
+def test_annotation_finding_names_the_changed_field(runs):
+    a01 = next(c for c in runs[False].findings() if c.id == "A-01")
+    assert "viewed changed from false to true" in a01.message
+    assert a01.evidence["changes"]["changed"]
+
+
+def test_every_layer_ran(runs):
+    for run in runs.values():
+        assert {c.layer for c in run.checks} == {"transport", "contract", "annotations", "fuzz", "authorization"}
 
 
 def test_cli_gate_reports_and_no_tokens_in_evidence(tmp_path):

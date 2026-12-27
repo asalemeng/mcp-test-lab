@@ -185,6 +185,8 @@ class InvoiceHub:
         mid, method, params = msg.get("id"), msg.get("method"), msg.get("params") or {}
         if mid is None:
             return None
+        if not isinstance(params, dict):  # found by the lab's fuzzer: a string here crashed the handler
+            return err(mid, -32602, "params must be an object")
         if method == "initialize":
             return ok(mid, {"protocolVersion": VERSION, "capabilities": {"tools": {}},
                             "serverInfo": {"name": "invoicehub", "version": "1.0.0" if self.fixed else "0.9.0"}})
@@ -278,7 +280,7 @@ def make_handler(hub: InvoiceHub, base_url: str):
                 return self.unauthorized()
             try:
                 msg = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)))
-            except json.JSONDecodeError:
+            except ValueError:  # bad JSON or bytes that are not UTF-8 (found by the lab's fuzzer)
                 return self.send(400, err(None, -32700, "parse error"))
             if not isinstance(msg, dict):
                 return self.send(400, err(None, -32600, "single message only"))

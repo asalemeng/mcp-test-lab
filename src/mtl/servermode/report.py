@@ -38,7 +38,7 @@ def to_junit(run: ServerRun) -> str:
 
 
 def to_markdown(run: ServerRun, fail_on: str) -> str:
-    lines = [f"# MCP test lab: server report", "",
+    lines = ["# MCP test lab: server report", "",
              f"Target **{run.target}** at `{run.url}` · server {run.server_info.get('name', '?')} "
              f"{run.server_info.get('version', '')} · protocol {run.protocol_version} · mcp-test-lab {__version__}", ""]
     if run.error:
@@ -48,11 +48,18 @@ def to_markdown(run: ServerRun, fail_on: str) -> str:
     lines.append(f"{len(run.checks)} checks · {sum(c.status == 'pass' for c in run.checks)} passed · "
                  f"**{len(f)} findings** ({', '.join(f'{n} {s}' for s, n in sev.items()) or 'none'}) · "
                  f"{sum(c.status == 'skip' for c in run.checks)} skipped · gate fails on {fail_on} or worse")
+    layers = [k for k in LAYERS if any(c.layer == k for c in run.checks)]
+    lines += ["", "| Layer | Checks | Passed | Findings | Skipped |", "|---|---|---|---|---|"]
+    for k in layers:
+        cs = [c for c in run.checks if c.layer == k]
+        lines.append(f"| {LAYERS[k]} | {len(cs)} | {sum(c.status == 'pass' for c in cs)} | "
+                     f"{sum(c.is_finding for c in cs)} | {sum(c.status == 'skip' for c in cs)} |")
     if f:
         lines += ["", "| Severity | Check | Tool | What happened | Standard |", "|---|---|---|---|---|"]
         for c in sorted(f, key=lambda c: -SEVERITIES.index(c.severity)):
-            lines.append(f"| {c.severity} | {c.id} {c.title} | {c.tool or '-'} | {c.message or '-'} | "
-                         f"{c.standard or c.spec_rule or '-'} |")
+            cell = lambda x: str(x).replace("|", "\\|").replace("\n", " ")  # noqa: E731
+            lines.append(f"| {c.severity} | {cell(c.id)} {cell(c.title)} | {c.tool or '-'} | {cell(c.message or '-')} | "
+                         f"{cell(c.standard or c.spec_rule or '-')} |")
     return "\n".join(lines) + "\n"
 
 
