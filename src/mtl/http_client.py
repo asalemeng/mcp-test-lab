@@ -15,8 +15,10 @@ from mtl.client import McpError, ToolResult, ToolTimeout
 
 
 class HttpMcpClient:
-    def __init__(self, url: str, client_name: str = "http-agent", timeout: float = 60.0) -> None:
+    def __init__(self, url: str, client_name: str = "http-agent", timeout: float = 60.0,
+                 headers: dict[str, str] | None = None) -> None:
         self.url = url
+        self.extra_headers = dict(headers or {})  # e.g. {"Authorization": "Bearer ..."} for Mode B
         self.timeout = timeout
         self.session_id: str | None = None
         self.version: str | None = None
@@ -24,7 +26,8 @@ class HttpMcpClient:
         self._name = client_name
 
     def _post(self, msg: dict[str, Any]) -> Any:
-        headers = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
+        headers = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream",
+                   **self.extra_headers}
         if self.session_id:
             headers["MCP-Session-Id"] = self.session_id
         if self.version:
@@ -73,7 +76,8 @@ class HttpMcpClient:
     def close(self) -> None:
         if not self.session_id:
             return
-        req = urllib.request.Request(self.url, method="DELETE", headers={"MCP-Session-Id": self.session_id})
+        req = urllib.request.Request(self.url, method="DELETE",
+                                     headers={**self.extra_headers, "MCP-Session-Id": self.session_id})
         try:
             urllib.request.urlopen(req, timeout=5).close()
         except (urllib.error.URLError, TimeoutError):

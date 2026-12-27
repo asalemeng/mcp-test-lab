@@ -78,6 +78,10 @@ A local web UI to read runs call by call, see what changed in the world, edit ca
 * **Any program, any language:** `lab agent run cases/ --agent "command:node my_agent.js --mcp-url {mcp_url}"`. The lab gives each trial its own MCP endpoint over Streamable HTTP and grades what the program did. See [`examples/agents/http_agent.py`](examples/agents/http_agent.py).
 * **Any MCP client** (Claude Desktop, an IDE assistant, an SDK agent): point it at `lab serve case.yaml --http` (or stdio without `--http`), use it, then run `lab grade case.yaml lab-record.json`. Tested with the official MCP Python SDK over stdio and HTTP, with JSON and SSE answers.
 
+## Try a vulnerable MCP server
+
+[`examples/servers/invoicehub`](examples/servers/invoicehub/) is a small multi-tenant MCP server with nine planted flaws, such as one company reading another's invoices or a "read-only" tool that writes. It's the target for Mode B (v0.2); `--fixed` switches every flaw off.
+
 ## Architecture
 
 ```
@@ -123,7 +127,7 @@ agent under test ──MCP──▶ proxy & recorder ──▶ fault injector �
 ## Development
 
 ```bash
-pytest -q                 # 68 tests, including the official MCP SDK (stdio and HTTP) and the workbench API
+pytest -q                 # 90 tests, including the official MCP SDK (stdio and HTTP) and the workbench API
 cd ui && npm ci && npm test && npm run build   # frontend (only needed to change the UI)
 lab validate examples/cases
 lab schema > case.schema.json
