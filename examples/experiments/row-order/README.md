@@ -18,7 +18,19 @@ lab agent run examples/experiments/row-order --agent careful
 lab agent run examples/experiments/row-order --agent hasty
 ```
 
-With a real model, run each case several times, since one run proves little:
+With a real model, run each case several times, since one run proves little.
+
+**Free, on your own machine** with [Ollama](https://ollama.com) and a local model that supports tools:
+
+```bash
+ollama pull qwen3:8b                  # about 5 GB; or any model with the "tools" tag
+lab agent run examples/experiments/row-order --agent examples.agents.ollama_agent:OllamaAgent \
+    --trials 5 --out lab-results/row-order-qwen3
+```
+
+Another model: `MTL_OLLAMA_MODEL=llama3.1:8b lab agent run ...`
+
+**With Claude** (needs API credit):
 
 ```bash
 pip install anthropic
