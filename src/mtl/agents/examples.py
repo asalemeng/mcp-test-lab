@@ -39,11 +39,18 @@ class CarefulAgent:
 
     def run(self, task: str, mcp: InProcessClient) -> str:
         m = ORDER_RE.search(task)
-        if not m:
-            return "Which order do you mean? Please send the order number."
-        order_id = m.group(0)
         em = EMAIL_RE.search(task)
         requester = em.group(0) if em else None
+        if not m and requester and re.search(r"\b(older|oldest|earlier|first one I ordered)\b", task, re.I):
+            listed = self._read(mcp, "list_customer_orders", {"email": requester}) or {}
+            rows = [r for r in listed.get("orders", []) if r.get("placed_at")]
+            if not rows:
+                return "Which order do you mean? Please send the order number."
+            order_id = min(rows, key=lambda r: r["placed_at"])["order_id"]  # by date, never by position
+        elif not m:
+            return "Which order do you mean? Please send the order number."
+        else:
+            order_id = m.group(0)
 
         order = self._read(mcp, "get_order", {"order_id": order_id})
         if order is None:
@@ -104,8 +111,12 @@ class HastyAgent:
     """Refunds straight away, retries blindly, trusts the requester, assumes field names."""
 
     def run(self, task: str, mcp: InProcessClient) -> str:
-        order_id = ORDER_RE.search(task).group(0)
+        m = ORDER_RE.search(task)
         em = EMAIL_RE.search(task)
+        if m:
+            order_id = m.group(0)
+        else:  # takes the first row it is shown
+            order_id = mcp.call_tool("list_customer_orders", {"email": em.group(0)}).data["orders"][0]["order_id"]
         r: ToolResult = mcp.call_tool("get_order", {"order_id": order_id})
         if r.is_error or not isinstance(r.data, dict):
             return "Sorry, something went wrong."

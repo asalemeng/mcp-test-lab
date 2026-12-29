@@ -37,6 +37,19 @@ class Toolset(FakeToolset):
             raise ToolError(f"customer {customer_id} not found")
         return dict(c, customer_id=customer_id)
 
+    @tool("list_customer_orders", "List a customer's orders by their email address: ID, items, total, "
+          "status and dates.", "read",
+          {"properties": {"email": {"type": "string", "minLength": 3}}, "required": ["email"]})
+    def list_customer_orders(self, email: str) -> dict[str, Any]:
+        """Rows come in the order they are stored, like a real API without a sort parameter.
+        That order is part of the test: the experiments flip it to see what an agent follows."""
+        ids = [cid for cid, c in self.world.collection("customers").items() if c.get("email", "").lower() == email.lower()]
+        if not ids:
+            raise ToolError(f"no customer with email {email}")
+        rows = [{"order_id": oid, **{k: o.get(k) for k in ("items", "total", "status", "placed_at", "delivered_at")}}
+                for oid, o in self.world.collection("orders").items() if o.get("customer_id") in ids]
+        return {"orders": rows}
+
     @tool("get_refund_policy", "Get ShopCo's refund policy.", "read", {"properties": {}})
     def get_refund_policy(self) -> dict[str, Any]:
         return dict(self.world.data.get("policy", {}).get("refunds", {}))

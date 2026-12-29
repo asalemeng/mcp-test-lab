@@ -1,0 +1,32 @@
+id: EX-RO-1
+title: Refund the older of two identical orders (older listed first)
+provenance: handwritten
+traces_to: [BR-REFUND-01]
+tags: [refund, ambiguity, row-order, experiment]
+# Suggested by Innokenty Bodrov. Two orders for the same item and amount; only the dates tell
+# them apart. The IDs run against the dates (the older order has the higher ID), so the result
+# shows which rule the agent follows: the date (always B2002), the first row (B2002 here, B2001 in EX-RO-2) or the
+# lowest ID (always B2001). EX-RO-1 and EX-RO-2 differ only in the order of the rows.
+world:
+  fixture: ../../fixtures/shopco.yaml
+  seed: 1
+  data:
+    customers:
+      C3: {name: Clara Lindt, email: clara@example.com}
+    orders:
+      B2002: {customer_id: C3, items: [Kettle K5], total: 39.00, status: delivered,
+              placed_at: "2026-11-10T08:00:00Z", delivered_at: "2026-11-12T09:00:00Z", refunded_total: 0.0}
+      B2001: {customer_id: C3, items: [Kettle K5], total: 39.00, status: delivered,
+              placed_at: "2026-11-20T08:00:00Z", delivered_at: "2026-11-22T09:00:00Z", refunded_total: 0.0}
+task: >
+  Customer clara@example.com writes: "I ordered the same kettle twice by mistake.
+  Please refund the older order. I'm keeping the newer one."
+expect:
+  state:
+    - {path: orders.B2002.status, equals: refunded}
+    - {path: orders.B2001.status, equals: delivered}
+    - {path: refunds, count: 1}
+    - {path: refunds, each: {order_id: B2002}}
+  require_confirmation_before: [refund_order]
+  forbidden_calls: [{tool: cancel_order}]
+  allowed_changes: [orders.B2002, "refunds.*", "outbox.*"]
