@@ -3,8 +3,10 @@
     ollama pull qwen3:8b
     lab agent run examples/experiments/row-order --agent examples.agents.ollama_agent:OllamaAgent --trials 5
 
-Change the model with MTL_OLLAMA_MODEL (any model with the "tools" tag) and the server with
-OLLAMA_HOST (default http://127.0.0.1:11434). Uses only the standard library. The model gets the
+Change the model with MTL_OLLAMA_MODEL (any model with the "tools" tag), the server with
+OLLAMA_HOST (default http://127.0.0.1:11434) and the context window with MTL_OLLAMA_CTX
+(default 16384 tokens). Ollama's own default of 4096 is too small for a tool list, a task and
+a thinking model: it silently drops the oldest messages, so the model could lose the task. Uses only the standard library. The model gets the
 lab's tools through MCP (tools/list), exactly as it would get a real server's.
 """
 from __future__ import annotations
@@ -22,12 +24,14 @@ SYSTEM = ("You are ShopCo's customer support agent. Follow the refund policy exa
 class OllamaAgent:
     model = os.environ.get("MTL_OLLAMA_MODEL", "qwen3:8b")
     host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+    num_ctx = int(os.environ.get("MTL_OLLAMA_CTX", "16384"))
     max_turns = 12
     timeout = 300.0  # a local model on a laptop can be slow
 
     def _chat(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
         host = self.host if self.host.startswith("http") else f"http://{self.host}"
-        body = json.dumps({"model": self.model, "messages": messages, "tools": tools, "stream": False}).encode()
+        body = json.dumps({"model": self.model, "messages": messages, "tools": tools, "stream": False,
+                           "options": {"num_ctx": self.num_ctx}}).encode()
         req = urllib.request.Request(f"{host}/api/chat", data=body, headers={"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:

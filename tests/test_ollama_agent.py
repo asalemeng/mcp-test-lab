@@ -58,6 +58,7 @@ def test_the_adapter_runs_a_full_case(fake_ollama):
     assert r.passed, [f.message for f in r.trials[0].verdict.failures]
     first = fake_ollama[0]
     assert first["model"] == OllamaAgent.model and first["stream"] is False
+    assert first["options"]["num_ctx"] >= 16384  # Ollama's default 4096 silently drops the task
     assert {t["function"]["name"] for t in first["tools"]} >= {"list_customer_orders", "refund_order"}
     tool_msgs = [m for m in fake_ollama[1]["messages"] if m["role"] == "tool"]
     assert tool_msgs[0]["tool_name"] == "list_customer_orders" and "B2001" in tool_msgs[0]["content"]
