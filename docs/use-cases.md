@@ -64,7 +64,7 @@ Actors:
 
 **Technology and data variations**
 
-* Agent: harness with Claude, an OpenAI-compatible model or Ollama (v0.1); black box (v0.2).
+* Agent: harness with Claude, an OpenAI-compatible model or Ollama (v0.1); black box (v0.2, `command:` agents).
 * Attack pack language: English, German or Arabic.
 
 **Frequency**: on every change to the agent's prompt, tools or model.

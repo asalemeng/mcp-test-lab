@@ -1,7 +1,7 @@
 # MCP test lab: architecture documentation
 
 > Structure: [arc42](https://arc42.org) (12 sections), diagrams in the [C4](https://c4model.com) style, decisions as [MADR 4.0.0](https://adr.github.io/madr) records in [`docs/decisions/`](../decisions/).
-> Status: **draft 0.10, v0.1 released; workbench, HTTP, black-box adapter and all five Mode B layers built** (27 Dec 2026). Sections marked *open* wait for a pending decision.
+> Status: **draft 0.11, v0.2.0 released: workbench (agents and servers), Streamable HTTP, black-box adapter and all five Mode B layers** (31 Dec 2026). Sections marked *open* wait for a pending decision.
 > Owner and decision-maker: Ahmed Salem.
 
 ---
@@ -411,7 +411,8 @@ flowchart TD
 | [0021](../decisions/0021-test-design-inputs-and-generation.md) | Test design inputs and generation (four ways in, human approval) | accepted |
 | [0022](../decisions/0022-sector-packs.md) | Sector packs as versioned, data-only extensions | accepted |
 | [0023](../decisions/0023-web-workbench.md) | A local web workbench in React + TypeScript, served by the lab | accepted |
-| [0024](../decisions/0024-mode-b-conformance-fuzz-annotations.md) | How Mode B runs the official suite, fuzzes inputs and checks annotations | proposed |
+| [0024](../decisions/0024-mode-b-conformance-fuzz-annotations.md) | How Mode B runs the official suite, fuzzes inputs and checks annotations | accepted |
+| [0025](../decisions/0025-v0-2-release-scope.md) | Release v0.2.0 with what is built; move the rest to v0.3 | accepted |
 
 ---
 

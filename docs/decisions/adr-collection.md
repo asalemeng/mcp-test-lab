@@ -29,7 +29,8 @@ Each important architecture decision is recorded as an Architecture Decision Rec
 | ADR-0021 | Test design inputs and generation (four ways in, human approval) | accepted | 2026-12-26 |
 | ADR-0022 | Sector packs as versioned, data-only extensions | accepted | 2026-12-26 |
 | ADR-0023 | A local web workbench in React + TypeScript, served by the lab | accepted | 2026-12-26 |
-| ADR-0024 | How Mode B runs the official suite, fuzzes inputs and checks annotations | proposed | 2026-12-27 |
+| ADR-0024 | How Mode B runs the official suite, fuzzes inputs and checks annotations | accepted | 2026-12-31 |
+| ADR-0025 | Release v0.2.0 with what is built; move the rest to v0.3 | accepted | 2026-12-31 |
 
 # 3. ADR-0001: One shared core with two separate test modes
 
@@ -1041,8 +1042,8 @@ Chosen option: **1. Local web workbench**, started with `lab ui`.
 
 | Field | Value |
 |---|---|
-| Status | proposed |
-| Date | 2026-12-27 |
+| Status | accepted |
+| Date | 2026-12-31 |
 | Decision-makers | Ahmed Salem (project owner) |
 | Consulted | ADR-0004, ADR-0009, ADR-0010, ADR-0013 |
 
@@ -1079,14 +1080,90 @@ ADR-0009 says Mode B layer 1 is the official MCP conformance suite, and the use 
 * Good: the fuzzer found two real crashes in the demo server that no planted flaw covered; both were fixed.
 * Bad: annotation truth sees only what read tools show. A tool that writes to a log or another system is invisible unless `observe:` covers it.
 * Bad: the default conformance set is small. A server that implements logging, resources or prompts should list those scenarios itself.
-* Neutral: the 2026-07-28 revision (stateless, per-request `_meta`) is not tested yet; ADR-0005 places it in v0.2.
+* Neutral: the 2026-07-28 revision (stateless, per-request `_meta`) is not tested yet; it is planned for v0.3.
 
-## Open choices for the owner
+## Owner's decision on the two open choices (31 Dec 2026)
 
-* Accept the default scenario list, or run every scenario and baseline the ones that need reference tools?
-* Keep 30 fuzz inputs per tool as the default, or use a smaller CI default (for example 10) with a `--deep` option?
+### Choice A: which conformance scenarios run by default
+
+| Dimension | A1. Five generic scenarios (chosen) | A2. Every scenario, baseline the rest | A3. Every scenario, no baseline |
+|---|---|---|---|
+| Signal | Every failure is about the server under test | Real failures sit among about 20 baselined ones | Most failures only mean "not the suite's reference server" |
+| Maintenance | None for most targets | A baseline per target, to update with each suite release | None, but the gate is unusable |
+| Coverage | Initialization, lifecycle, ping, tools/list, DNS rebinding | Everything the suite has, mostly skipped in effect | Everything, mostly noise |
+| Extensible | A target lists more under `conformance.scenarios` | Already all on | Already all on |
+
+**Chosen: A1.** A baseline full of entries that can never pass trains people to ignore the baseline, which hides the real failures it exists to track. Servers that implement logging, resources or prompts add those scenarios themselves.
+
+### Choice B: fuzz inputs per tool
+
+| Dimension | B1. 30 everywhere (chosen) | B2. 10 in CI, 30 locally | B3. 100 everywhere |
+|---|---|---|---|
+| Run time on InvoiceHub (5 tools) | seconds | slightly fewer seconds | tens of seconds |
+| Coverage | Every input class (shapes, strings, injection, numbers, nesting) reached for typical schemas | Some classes skipped in CI | More combinations per class |
+| Same result locally and in CI | Yes | No: a crash can appear only locally | Yes |
+| Configuration | `--fuzz-cases N` for deeper runs | Two defaults to explain | None |
+
+**Chosen: B1.** The time saved by B2 is small, and CI and laptops would disagree on findings, which breaks the lab's promise that a run can be repeated anywhere. Deeper exploration uses `--fuzz-cases` or another `--seed`; the seed is always in the evidence.
+
+### Action items
+
+1. [x] Keep the defaults in `Conformance.scenarios` and `Fuzz.cases_per_tool` unchanged.
+2. [ ] Revisit A when the conformance suite gains scenarios that need no reference tools (check with each suite release).
+3. [ ] Revisit B if a real target's fuzz layer takes over a minute in CI.
 
 ## More information
 
 * Package: https://www.npmjs.com/package/@modelcontextprotocol/conformance (version 0.2.0 tested)
 * Code: `src/mtl/servermode/conformance.py`, `fuzz.py`, `annotations.py`; tests in `tests/test_server_layers.py`
+
+# 27. ADR-0025: Release v0.2.0 with what is built; move the rest to v0.3
+
+| Field | Value |
+|---|---|
+| Status | accepted |
+| Date | 2026-12-31 |
+| Decision-makers | Ahmed Salem (project owner) |
+| Consulted | ADR-0005, ADR-0021, ADR-0022, ADR-0024 |
+
+## Context and problem statement
+
+The v0.2 plan held two groups of work. The first is finished, tested and green in CI: the web workbench for agents and servers, Streamable HTTP, the black-box agent adapter, all five Mode B layers, the container start, and four improvements suggested by readers (pending writes, claim checks, the per-call change log, the row-order experiment). The second is not started: support for MCP 2026-07-28, the English attack pack, import of existing cases, the edge-case generator, the review queue, the HTML report and replay, baseline expiry dates, the healthcare pack, the check of fake tools against a real `tools/list`, and the partial-success case. Do we release now, or wait until the whole plan is done?
+
+## Decision drivers
+
+* Users and readers can try what exists: several features came from public comments, and those people are waiting to see them.
+* A release must be small enough to review and to roll back.
+* No feature is added in a hurry just before a release.
+* The roadmap must stay honest about what is built.
+
+## Considered options
+
+| Dimension | 1. Release now, move the rest (chosen) | 2. Wait for the full v0.2 plan | 3. Release now and add the partial-success case first |
+|---|---|---|---|
+| Time to release | Today | Several more sessions | One more session |
+| Risk | Low: every change is already in CI | Medium: a large, late release | Medium: a fake-shop data-model change (line items) right before release |
+| Review size | 14 commits since v0.1.0 | About twice that | 15 commits plus a model change |
+| Honest roadmap | Yes: v0.2 lists only what is built | Yes, but nothing ships | Yes |
+| Feedback | Readers can use their features now | Readers wait | Readers wait a little |
+
+## Decision outcome
+
+Chosen option: **1. Release v0.2.0 now and move the unbuilt items to v0.3.**
+
+The partial-success case needs line items in the fake shop, which changes the shape of orders that every e-commerce case uses. That is a change to test on its own, not one to make the night before a release. Releasing in smaller steps also matches the owner's earlier choice to split releases.
+
+### Consequences
+
+* Good: the release contains only tested work; the changelog and the roadmap say exactly what is in it.
+* Good: the four readers who suggested features can see them in a tagged release.
+* Bad: v0.3 is now larger: test design (import, generator, review queue), the attack pack, MCP 2026-07-28 and the HTML report.
+* Neutral: the documents are released as version 0.11; features still to come are marked *(v0.3)* in the user manual.
+
+### Action items
+
+1. [x] Version 0.2.0 in `pyproject.toml` and `mtl/__init__.py`; `CHANGELOG.md`; README status and roadmap.
+2. [x] Documents rebuilt at version 0.11; *(v0.2)* markers on unbuilt features changed to *(v0.3)*.
+3. [x] Steps 19, 27 to 34 and 62 moved to v0.3 in the project plan.
+4. [ ] Owner pushes the commit, waits for green CI, then tags `v0.2.0` and creates the GitHub release.
+5. [ ] Plan v0.3, starting with the line items needed by the partial-success case.

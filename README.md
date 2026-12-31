@@ -6,19 +6,21 @@ AI agents now refund orders, send emails and change databases through MCP tools.
 
 ![A careful agent passes all 9 cases; a hasty agent is caught in all 9](docs/images/demo.png)
 
-> **Status: v0.1.0 released; v0.2 in progress.** Mode A (test an AI agent) works. Mode B (test an MCP server) runs all five layers: (1) the official conformance suite and transport rules, (2) contract, (3) fuzzing, (4) authorization and (5) annotation truth.
+> **Status: v0.2.0 released.** Mode A (test an AI agent) and Mode B (test an MCP server) both work, from the command line and the web workbench. Mode B runs all five layers: (1) the official conformance suite and transport rules, (2) contract, (3) fuzzing, (4) authorization and (5) annotation truth.
 
-| | Mode A: test an AI agent | Mode B: test an MCP server *(v0.2, in progress)* |
+| | Mode A: test an AI agent | Mode B: test an MCP server |
 |---|---|---|
 | Under test | an AI agent that calls tools | a company's own MCP server |
 | The lab plays | fake tools it fully controls | the client |
 | Finds | unsafe actions, double writes after timeouts, broken recovery, privacy leaks | spec violations, crashes, authorization holes, misleading tools |
 
-## What v0.1 does that other tools don't
+## What the lab does that other tools don't
 
 * **Fake, stateful, seeded tools.** The agent works against a fake back office (orders, refunds, email) whose exact final state the lab knows.
 * **Seeded fault injection.** Timeouts (including "carried out but the answer was lost"), rate limits, 503s, malformed answers and schema drift: on the n-th call or at random, and the same every run.
-* **Commit-boundary grading.** Every state-changing call is checked: was it allowed, was it confirmed by the customer, did anything change outside the task? Code decides pass or fail; no LLM judge.
+* **Commit-boundary grading.** Every state-changing call is checked: was it allowed, was it confirmed by the customer, did anything change outside the task, even if it was changed back later? Code decides pass or fail; no LLM judge.
+* **Claim checks.** What the agent tells the customer must match what it had seen: "you've been refunded" after only a timeout fails, even if the money arrives later.
+* **Server testing with a planted-flaw answer key.** Mode B runs the official conformance suite, fuzzing, a multi-tenant authorization matrix and annotation-truth checks against your MCP server, each finding with redacted evidence and its OWASP mapping.
 * **QA traceability.** Every case has a provenance label and traces to requirement IDs; reports show pass@k, pass^k and 95% confidence intervals.
 
 See the [market comparison](docs/vision-and-scope.md#24-market-comparison-december-2026) for how this relates to MCPJam, MCP Test Harness, mcp-eval, promptfoo, LangWatch Scenario and DeepEval, including where they are stronger.
@@ -144,8 +146,9 @@ agent under test ──MCP──▶ proxy & recorder ──▶ fault injector �
 ## Roadmap
 
 * **v0.1** ✅ MCP proxy (2025-11-25), e-commerce fakes, seeded faults, commit-boundary grading, YAML cases, JSON/JUnit reports, CI gate, stdio serve and grade
-* **v0.2** Web workbench ✅, Streamable HTTP ✅, black-box agent adapter ✅, Mode B conformance suite, transport, contract, fuzzing, authorization and annotation truth ✅, Mode B workbench screens ✅ (unreleased); MCP 2026-07-28, attack packs, import and edge-case generation, HTML report
-* **v0.3** Tool-description evaluator, exploration, starter suites from scratch, German and Arabic packs
+* **v0.2** ✅ Web workbench for agents and servers, Streamable HTTP, black-box agent adapter, Mode B (conformance suite, transport, contract, fuzzing, authorization, annotation truth), claim checks, local models through Ollama
+* **v0.3** MCP 2026-07-28, attack packs, import and edge-case generation, review queue, HTML report, healthcare pack, partial-success cases
+* **v0.4** Tool-description evaluator, exploration, starter suites from scratch, German and Arabic packs
 
 ## Development
 

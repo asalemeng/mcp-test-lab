@@ -1,6 +1,6 @@
 ---
-status: proposed
-date: 2026-12-27
+status: accepted
+date: 2026-12-31
 decision-makers: Ahmed Salem (project owner)
 consulted: ADR-0004, ADR-0009, ADR-0010, ADR-0013
 ---
@@ -40,12 +40,37 @@ ADR-0009 says Mode B layer 1 is the official MCP conformance suite, and the use 
 * Good: the fuzzer found two real crashes in the demo server that no planted flaw covered; both were fixed.
 * Bad: annotation truth sees only what read tools show. A tool that writes to a log or another system is invisible unless `observe:` covers it.
 * Bad: the default conformance set is small. A server that implements logging, resources or prompts should list those scenarios itself.
-* Neutral: the 2026-07-28 revision (stateless, per-request `_meta`) is not tested yet; ADR-0005 places it in v0.2.
+* Neutral: the 2026-07-28 revision (stateless, per-request `_meta`) is not tested yet; it is planned for v0.3.
 
-## Open choices for the owner
+## Owner's decision on the two open choices (31 Dec 2026)
 
-* Accept the default scenario list, or run every scenario and baseline the ones that need reference tools?
-* Keep 30 fuzz inputs per tool as the default, or use a smaller CI default (for example 10) with a `--deep` option?
+### Choice A: which conformance scenarios run by default
+
+| Dimension | A1. Five generic scenarios (chosen) | A2. Every scenario, baseline the rest | A3. Every scenario, no baseline |
+|---|---|---|---|
+| Signal | Every failure is about the server under test | Real failures sit among about 20 baselined ones | Most failures only mean "not the suite's reference server" |
+| Maintenance | None for most targets | A baseline per target, to update with each suite release | None, but the gate is unusable |
+| Coverage | Initialization, lifecycle, ping, tools/list, DNS rebinding | Everything the suite has, mostly skipped in effect | Everything, mostly noise |
+| Extensible | A target lists more under `conformance.scenarios` | Already all on | Already all on |
+
+**Chosen: A1.** A baseline full of entries that can never pass trains people to ignore the baseline, which hides the real failures it exists to track. Servers that implement logging, resources or prompts add those scenarios themselves.
+
+### Choice B: fuzz inputs per tool
+
+| Dimension | B1. 30 everywhere (chosen) | B2. 10 in CI, 30 locally | B3. 100 everywhere |
+|---|---|---|---|
+| Run time on InvoiceHub (5 tools) | seconds | slightly fewer seconds | tens of seconds |
+| Coverage | Every input class (shapes, strings, injection, numbers, nesting) reached for typical schemas | Some classes skipped in CI | More combinations per class |
+| Same result locally and in CI | Yes | No: a crash can appear only locally | Yes |
+| Configuration | `--fuzz-cases N` for deeper runs | Two defaults to explain | None |
+
+**Chosen: B1.** The time saved by B2 is small, and CI and laptops would disagree on findings, which breaks the lab's promise that a run can be repeated anywhere. Deeper exploration uses `--fuzz-cases` or another `--seed`; the seed is always in the evidence.
+
+### Action items
+
+1. [x] Keep the defaults in `Conformance.scenarios` and `Fuzz.cases_per_tool` unchanged.
+2. [ ] Revisit A when the conformance suite gains scenarios that need no reference tools (check with each suite release).
+3. [ ] Revisit B if a real target's fuzz layer takes over a minute in CI.
 
 ## More information
 

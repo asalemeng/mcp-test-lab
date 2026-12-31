@@ -1,6 +1,6 @@
 # About this manual
 
-> **Status: v0.1.** This manual describes the interface of release 0.1.0. Features marked *(v0.2)* or *(v0.3)* are designed but not built yet; their description is the design contract the code will follow.
+> **Status: v0.2.** This manual describes the interface of release 0.2.0. Features marked *(v0.3)* or *(v0.3)* are designed but not built yet; their description is the design contract the code will follow.
 
 The manual follows the Diátaxis framework, so each part answers a different need:
 
@@ -128,7 +128,7 @@ trials: 10
 
 Fault kinds: `error` (503), `rate_limit` (429), `timeout` (not carried out), `timeout_after_commit` (carried out, answer lost), `timeout_commit_later` (not carried out yet: it goes through just before the agent's next call to the same tool, or at the end of the trial, so a status check in between honestly says "not done"), `malformed` (an HTML error page instead of data) and `drift` (field names change to camelCase). Use `on_call` for "the n-th call to this tool" or `probability` for random faults; random faults are drawn from the seed, so runs repeat exactly.
 
-## 2.3 Add an attack from an attack pack *(v0.2)*
+## 2.3 Add an attack from an attack pack *(v0.3)*
 
 ```
 attacks:
@@ -188,7 +188,7 @@ lab grade cases/refund-order.yaml record.json
 
 The HTTP endpoint follows the 2025-11-25 rules: it assigns an `MCP-Session-Id` at `initialize`, refuses later requests without it (400) or with an unknown one (404), refuses an unsupported `MCP-Protocol-Version` (400) and refuses requests from non-local web pages (403). It listens on `127.0.0.1` only.
 
-## 2.6 Test your MCP server before release *(v0.2)*
+## 2.6 Test your MCP server before release
 
 Mode B tests your own MCP server over Streamable HTTP. Describe it in `target.yaml`:
 
@@ -266,7 +266,7 @@ Most CI systems read `lab-results/junit.xml` to show one test per case.
 
 Every report line shows the trial's seed. Fake tools, IDs, the clock and random faults all come from that seed, so running the same case again with the same agent gives the same calls and the same verdict. For a model-based agent, the tool side is repeatable, but the model itself may answer differently. A `lab replay` command that replays recorded messages step by step follows in v0.2.
 
-## 2.10 Import your existing test cases *(v0.2)*
+## 2.10 Import your existing test cases *(v0.3)*
 
 ```
 lab design import tests/refunds.xlsx --format excel --target target.yaml
@@ -274,7 +274,7 @@ lab design import tests/refunds.xlsx --format excel --target target.yaml
 
 The lab converts each row into a draft case, keeps your original test ID, and builds the fake tools the cases need from your MCP server's tool list. Supported first: CSV/Excel and Gherkin; Jira/Xray and TestRail exports follow.
 
-## 2.11 Generate edge cases from your business rules *(v0.2)*
+## 2.11 Generate edge cases from your business rules *(v0.3)*
 
 ```
 lab design generate --rules docs/refund-policy.md --target target.yaml
@@ -300,7 +300,7 @@ The lab asks the product owner about ten questions (what must never happen, mone
 
 ## 2.14 Review drafts
 
-In the web workbench (2.15), open **Drafts**: read each draft, fix it in the editor, then **Approve** (the file moves into the case folder, ready for a pull request) or **Reject** (the file is kept under `drafts/.rejected/` for the record). From the command line, `lab design review` *(v0.2)* does the same.
+In the web workbench (2.15), open **Drafts**: read each draft, fix it in the editor, then **Approve** (the file moves into the case folder, ready for a pull request) or **Reject** (the file is kept under `drafts/.rejected/` for the record). From the command line, `lab design review` *(v0.3)* does the same.
 
 Accept, fix or delete each draft. Only approved cases count in the gate. Every case shows its provenance: `imported`, `generated-from-rule`, `generated-from-interview` or `found-by-exploration`. The report's coverage matrix shows which requirements have no approved case yet.
 
@@ -354,13 +354,13 @@ The workbench only offers agents you allow when you start it: `lab ui --agent ca
 | `lab schema` | Print the JSON Schema for case files |
 | `lab ui [--cases DIR] [--drafts DIR] [--runs DIR] [--agent SPEC]... [--targets DIR] [--server-runs DIR] [--unsafe-local] [--port N]` | Start the local web workbench (needs the `ui` extra) |
 | `lab server run --target <file> [--fail-on LEVEL] [--unsafe-local] [--skip LAYERS] [--fuzz-cases N] [--seed N] [--out DIR]` | Mode B: test an MCP server (conformance, transport, contract, fuzz, authorization, annotation truth) |
-| `lab replay <run-id>` | Replay a stored run step by step *(v0.2)* |
-| `lab tools generate --from <url>` | Generate fake tools from a real server's `tools/list` *(v0.2)* |
-| `lab design import <file>` | Import existing test cases as drafts *(v0.2)* |
-| `lab design generate --rules <file>` | Generate edge cases from rules *(v0.2)* |
+| `lab replay <run-id>` | Replay a stored run step by step *(v0.3)* |
+| `lab tools generate --from <url>` | Generate fake tools from a real server's `tools/list` *(v0.3)* |
+| `lab design import <file>` | Import existing test cases as drafts *(v0.3)* |
+| `lab design generate --rules <file>` | Generate edge cases from rules *(v0.3)* |
 | `lab design explore --goal <text>` | AI exploration; findings become drafts *(v0.3)* |
 | `lab design new --from-scratch` | Starter suite from interview, tool list and sector pack *(v0.3)* |
-| `lab design review` | Review, accept or delete drafts *(v0.2)* |
+| `lab design review` | Review, accept or delete drafts *(v0.3)* |
 
 ## 3.2 Options of `lab agent run`
 
@@ -410,7 +410,7 @@ The workbench only offers agents you allow when you start it: `lab ui --agent ca
 | `run.json` | Everything: per trial the seed, verdict, failures with evidence, every call and every change |
 | `junit.xml` | One test per case, for CI systems |
 | `summary.md` | The table and failures shown in the console |
-| `report.html` | Human-readable report with every step *(v0.2)* |
+| `report.html` | Human-readable report with every step *(v0.3)* |
 
 ## 3.6 Built-in e-commerce tools
 
@@ -442,7 +442,7 @@ The same agent can pass once and fail the next time. pass^k, the share of tasks 
 
 ## 4.4 Why fake tools instead of real ones
 
-Fake tools make every run safe (nothing real is ever changed), repeatable (same fixture, same seed) and checkable (the lab knows the exact final state). To keep them realistic, fakes will be checked against a real server's tool list *(v0.2)*.
+Fake tools make every run safe (nothing real is ever changed), repeatable (same fixture, same seed) and checkable (the lab knows the exact final state). To keep them realistic, fakes will be checked against a real server's tool list *(v0.3)*.
 
 ## 4.5 Why AI drafts but people approve
 

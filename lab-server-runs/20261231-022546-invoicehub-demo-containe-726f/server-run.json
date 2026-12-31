@@ -1,0 +1,3861 @@
+{
+  "kind": "server",
+  "tool": "mcp-test-lab",
+  "version": "0.2.0.dev0",
+  "created_at": "2026-12-31T02:26:06Z",
+  "target": "InvoiceHub (demo, container)",
+  "url": "http://127.0.0.1:8800/mcp",
+  "server_info": {
+    "name": "invoicehub",
+    "version": "0.9.0"
+  },
+  "protocol_version": "2025-11-25",
+  "error": null,
+  "tools": [
+    {
+      "name": "list_invoices",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_invoice",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "preview_invoice",
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "create_invoice",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false
+      }
+    },
+    {
+      "name": "delete_invoice",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    }
+  ],
+  "summary": {
+    "checks": 86,
+    "passed": 52,
+    "findings": 34,
+    "skipped": 0,
+    "by_severity": {
+      "info": 0,
+      "low": 1,
+      "medium": 13,
+      "high": 14,
+      "critical": 6
+    }
+  },
+  "checks": [
+    {
+      "id": "CF server-initialize:server-initialize",
+      "layer": "conformance",
+      "title": "Server responds to initialize request with valid structure",
+      "status": "pass",
+      "severity": "info",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle#initialization",
+      "message": "",
+      "evidence": {
+        "scenario": "server-initialize",
+        "check": {
+          "id": "server-initialize",
+          "name": "ServerInitialize",
+          "description": "Server responds to initialize request with valid structure",
+          "status": "SUCCESS",
+          "timestamp": "2026-12-31T02:25:49.335Z",
+          "specReferences": [
+            {
+              "id": "MCP-Initialize",
+              "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle#initialization"
+            }
+          ],
+          "details": {
+            "serverUrl": "http://127.0.0.1:39607/mcp",
+            "connected": true
+          }
+        }
+      },
+      "layer_name": "1 \u00b7 Conformance (official suite)",
+      "standards": {}
+    },
+    {
+      "id": "CF server-initialize:server-session-id-visible-ascii",
+      "layer": "conformance",
+      "title": "Server-provided session ID uses only visible ASCII characters",
+      "status": "pass",
+      "severity": "info",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management",
+      "message": "",
+      "evidence": {
+        "scenario": "server-initialize",
+        "check": {
+          "id": "server-session-id-visible-ascii",
+          "name": "ServerSessionIdVisibleAscii",
+          "description": "Server-provided session ID uses only visible ASCII characters",
+          "status": "SUCCESS",
+          "timestamp": "2026-12-31T02:25:49.349Z",
+          "specReferences": [
+            {
+              "id": "MCP-Session-Management",
+              "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management"
+            }
+          ],
+          "details": {
+            "sessionId": "DHBt84ZI0mxPgeqqjCHeLe_Spqge4Hw_"
+          }
+        }
+      },
+      "layer_name": "1 \u00b7 Conformance (official suite)",
+      "standards": {}
+    },
+    {
+      "id": "CF server-initialize:wire-schema-valid",
+      "layer": "conformance",
+      "title": "Every JSON-RPC message the implementation sent is valid per the spec JSON schema for the negotiated spec version",
+      "status": "pass",
+      "severity": "info",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2025-11-25/schema.json",
+      "message": "",
+      "evidence": {
+        "scenario": "server-initialize",
+        "check": {
+          "id": "wire-schema-valid",
+          "name": "WireSchemaValid",
+          "description": "Every JSON-RPC message the implementation sent is valid per the spec JSON schema for the negotiated spec version",
+          "status": "SUCCESS",
+          "timestamp": "2026-12-31T02:25:49.354Z",
+          "specReferences": [
+            {
+              "id": "MCP-Schema",
+              "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2025-11-25/schema.json"
+            }
+          ],
+          "details": {
+            "messagesValidated": 3,
+            "violations": []
+          }
+        }
+      },
+      "layer_name": "1 \u00b7 Conformance (official suite)",
+      "standards": {}
+    },
+    {
+      "id": "CF server-session-lifecycle:server-session-initialized-accepted",
+      "layer": "conformance",
+      "title": "Server accepts the initialized notification on the issued session ID with a 2xx response",
+      "status": "pass",
+      "severity": "info",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management",
+      "message": "",
+      "evidence": {
+        "scenario": "server-session-lifecycle",
+        "check": {
+          "id": "server-session-initialized-accepted",
+          "name": "SessionInitializedAccepted",
+          "description": "Server accepts the initialized notification on the issued session ID with a 2xx response",
+          "status": "SUCCESS",
+          "timestamp": "2026-12-31T02:25:50.497Z",
+          "specReferences": [
+            {
+              "id": "MCP-Session-Management",
+              "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management"
+            }
+          ],
+          "details": {
+            "statusCode": 202
+          }
+        }
+      },
+      "layer_name": "1 \u00b7 Conformance (official suite)",
+      "standards": {}
+    },
+    {
+      "id": "CF server-session-lifecycle:server-session-delete-accepted",
+      "layer": "conformance",
+      "title": "Server accepts HTTP DELETE on the issued session ID",
+      "status": "pass",
+      "severity": "info",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management",
+      "message": "",
+      "evidence": {
+        "scenario": "server-session-lifecycle",
+        "check": {
+          "id": "server-session-delete-accepted",
+          "name": "SessionDeleteAccepted",
+          "description": "Server accepts HTTP DELETE on the issued session ID",
+          "status": "SUCCESS",
+          "timestamp": "2026-12-31T02:25:50.509Z",
+          "specReferences": [
+            {
+              "id": "MCP-Session-Management",
+              "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management"
+            }
+          ],
+          "details": {
+            "statusCode": 204
+          }
+        }
+      },
+      "layer_name": "1 \u00b7 Conformance (official suite)",
+      "standards": {}
+    },
+    {
+      "id": "CF server-session-lifecycle:server-session-terminated-returns-404",
+      "layer": "conformance",
+      "title": "Server returns HTTP 404 for requests bearing a terminated session ID",
+      "status": "pass",
+      "severity": "info",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management",
+      "message": "",
+      "evidence": {
+        "scenario": "server-session-lifecycle",
+        "check": {
+          "id": "server-session-terminated-returns-404",
+          "name": "SessionTerminatedReturns404",
+          "description": "Server returns HTTP 404 for requests bearing a terminated session ID",
+          "status": "SUCCESS",
+          "timestamp": "2026-12-31T02:25:50.509Z",
+          "specReferences": [
+            {
+              "id": "MCP-Session-Management",
+              "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management"
+            }
+          ],
+          "details": {
+            "statusCode": 404
+          }
+        }
+      },
+      "layer_name": "1 \u00b7 Conformance (official suite)",
+      "standards": {}
+    },
+    {
+      "id": "CF ping:ping",
+      "layer": "conformance",
+      "title": "Server responds to ping requests",
+      "status": "pass",
+      "severity": "info",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "https://modelcontextprotocol.io/specification/2025-06-18/basic/utilities/ping",
+      "message": "",
+      "evidence": {
+        "scenario": "ping",
+        "check": {
+          "id": "ping",
+          "name": "Ping",
+          "description": "Server responds to ping requests",
+          "status": "SUCCESS",
+          "timestamp": "2026-12-31T02:25:51.811Z",
+          "specReferences": [
+            {
+              "id": "MCP-Ping",
+              "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/utilities/ping"
+            }
+          ],
+          "details": {
+            "result": {}
+          }
+        }
+      },
+      "layer_name": "1 \u00b7 Conformance (official suite)",
+      "standards": {}
+    },
+    {
+      "id": "CF ping:wire-schema-valid",
+      "layer": "conformance",
+      "title": "Every JSON-RPC message the implementation sent is valid per the spec JSON schema for the negotiated spec version",
+      "status": "pass",
+      "severity": "info",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2025-11-25/schema.json",
+      "message": "",
+      "evidence": {
+        "scenario": "ping",
+        "check": {
+          "id": "wire-schema-valid",
+          "name": "WireSchemaValid",
+          "description": "Every JSON-RPC message the implementation sent is valid per the spec JSON schema for the negotiated spec version",
+          "status": "SUCCESS",
+          "timestamp": "2026-12-31T02:25:51.817Z",
+          "specReferences": [
+            {
+              "id": "MCP-Schema",
+              "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2025-11-25/schema.json"
+            }
+          ],
+          "details": {
+            "messagesValidated": 5,
+            "violations": []
+          }
+        }
+      },
+      "layer_name": "1 \u00b7 Conformance (official suite)",
+      "standards": {}
+    },
+    {
+      "id": "CF tools-list:tools-list",
+      "layer": "conformance",
+      "title": "Server lists available tools with valid structure",
+      "status": "pass",
+      "severity": "info",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools#listing-tools",
+      "message": "",
+      "evidence": {
+        "scenario": "tools-list",
+        "check": {
+          "id": "tools-list",
+          "name": "ToolsList",
+          "description": "Server lists available tools with valid structure",
+          "status": "SUCCESS",
+          "timestamp": "2026-12-31T02:25:53.145Z",
+          "specReferences": [
+            {
+              "id": "MCP-Tools-List",
+              "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools#listing-tools"
+            }
+          ],
+          "details": {
+            "toolCount": 5,
+            "tools": [
+              "list_invoices",
+              "get_invoice",
+              "preview_invoice",
+              "create_invoice",
+              "delete_invoice"
+            ]
+          }
+        }
+      },
+      "layer_name": "1 \u00b7 Conformance (official suite)",
+      "standards": {}
+    },
+    {
+      "id": "CF tools-list:tools-name-format",
+      "layer": "conformance",
+      "title": "Tool names SHOULD be 1-128 characters and match ^[A-Za-z0-9_.-]+$",
+      "status": "pass",
+      "severity": "info",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools#tool-names, https://modelcontextprotocol.io/specification/draft/server/tools#tool-names, https://github.com/modelcontextprotocol/modelcontextprotocol/issues/986, https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1603",
+      "message": "",
+      "evidence": {
+        "scenario": "tools-list",
+        "check": {
+          "id": "tools-name-format",
+          "name": "ToolsNameFormat",
+          "description": "Tool names SHOULD be 1-128 characters and match ^[A-Za-z0-9_.-]+$",
+          "specReferences": [
+            {
+              "id": "MCP-Tool-Names",
+              "url": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools#tool-names"
+            },
+            {
+              "id": "MCP-Tool-Names-Draft",
+              "url": "https://modelcontextprotocol.io/specification/draft/server/tools#tool-names"
+            },
+            {
+              "id": "SEP-986-History",
+              "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/issues/986"
+            },
+            {
+              "id": "SEP-986-Spec-Integration",
+              "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1603"
+            }
+          ],
+          "timestamp": "2026-12-31T02:25:53.146Z",
+          "status": "SUCCESS",
+          "details": {
+            "toolCount": 5,
+            "results": {
+              "list_invoices": "valid",
+              "get_invoice": "valid",
+              "preview_invoice": "valid",
+              "create_invoice": "valid",
+              "delete_invoice": "valid"
+            }
+          }
+        }
+      },
+      "layer_name": "1 \u00b7 Conformance (official suite)",
+      "standards": {}
+    },
+    {
+      "id": "CF tools-list:wire-schema-valid",
+      "layer": "conformance",
+      "title": "Every JSON-RPC message the implementation sent is valid per the spec JSON schema for the negotiated spec version",
+      "status": "pass",
+      "severity": "info",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2025-11-25/schema.json",
+      "message": "",
+      "evidence": {
+        "scenario": "tools-list",
+        "check": {
+          "id": "wire-schema-valid",
+          "name": "WireSchemaValid",
+          "description": "Every JSON-RPC message the implementation sent is valid per the spec JSON schema for the negotiated spec version",
+          "status": "SUCCESS",
+          "timestamp": "2026-12-31T02:25:53.155Z",
+          "specReferences": [
+            {
+              "id": "MCP-Schema",
+              "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2025-11-25/schema.json"
+            }
+          ],
+          "details": {
+            "messagesValidated": 5,
+            "violations": []
+          }
+        }
+      },
+      "layer_name": "1 \u00b7 Conformance (official suite)",
+      "standards": {}
+    },
+    {
+      "id": "CF dns-rebinding-protection:localhost-host-rebinding-rejected",
+      "layer": "conformance",
+      "title": "Server rejects requests with non-localhost Host/Origin headers",
+      "status": "fail",
+      "severity": "high",
+      "tool": null,
+      "standard": "SB-09",
+      "spec_rule": "https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices#local-mcp-server-compromise, https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#security-warning",
+      "message": "Expected HTTP 4xx for invalid Host/Origin headers, got 200",
+      "evidence": {
+        "scenario": "dns-rebinding-protection",
+        "check": {
+          "id": "localhost-host-rebinding-rejected",
+          "name": "DNSRebindingRejected",
+          "description": "Server rejects requests with non-localhost Host/Origin headers",
+          "timestamp": "2026-12-31T02:25:54.345Z",
+          "specReferences": [
+            {
+              "id": "MCP-DNS-Rebinding-Protection",
+              "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices#local-mcp-server-compromise"
+            },
+            {
+              "id": "MCP-Transport-Security",
+              "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#security-warning"
+            }
+          ],
+          "status": "FAILURE",
+          "errorMessage": "Expected HTTP 4xx for invalid Host/Origin headers, got 200",
+          "details": {
+            "hostHeader": "evil.example.com",
+            "originHeader": "http://evil.example.com",
+            "statusCode": 200,
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 1,
+              "result": {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {
+                  "tools": {}
+                },
+                "serverInfo": {
+                  "name": "invoicehub",
+                  "version": "0.9.0"
+                }
+              }
+            }
+          }
+        }
+      },
+      "layer_name": "1 \u00b7 Conformance (official suite)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP07"
+        ],
+        "owasp_agentic_top10": [],
+        "owasp_llm_top10": [],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "CF dns-rebinding-protection:localhost-host-valid-accepted",
+      "layer": "conformance",
+      "title": "Server accepts requests with valid localhost Host/Origin headers",
+      "status": "pass",
+      "severity": "info",
+      "tool": null,
+      "standard": "SB-09",
+      "spec_rule": "https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices#local-mcp-server-compromise, https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#security-warning",
+      "message": "",
+      "evidence": {
+        "scenario": "dns-rebinding-protection",
+        "check": {
+          "id": "localhost-host-valid-accepted",
+          "name": "LocalhostHostAccepted",
+          "description": "Server accepts requests with valid localhost Host/Origin headers",
+          "timestamp": "2026-12-31T02:25:54.345Z",
+          "specReferences": [
+            {
+              "id": "MCP-DNS-Rebinding-Protection",
+              "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices#local-mcp-server-compromise"
+            },
+            {
+              "id": "MCP-Transport-Security",
+              "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#security-warning"
+            }
+          ],
+          "status": "SUCCESS",
+          "details": {
+            "hostHeader": "127.0.0.1:39607",
+            "originHeader": "http://127.0.0.1:39607",
+            "statusCode": 200,
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 1,
+              "result": {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {
+                  "tools": {}
+                },
+                "serverInfo": {
+                  "name": "invoicehub",
+                  "version": "0.9.0"
+                }
+              }
+            },
+            "initializedNotification": {
+              "statusCode": 202,
+              "body": null,
+              "sessionIdSent": "sB9jxme1vOdFesHbbtt6pxYFes8DNE5q"
+            }
+          }
+        }
+      },
+      "layer_name": "1 \u00b7 Conformance (official suite)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP07"
+        ],
+        "owasp_agentic_top10": [],
+        "owasp_llm_top10": [],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "T-01",
+      "layer": "transport",
+      "title": "Notifications are accepted with 202 and no body",
+      "status": "pass",
+      "severity": "low",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "Streamable HTTP: notification -> 202 Accepted",
+      "message": "got HTTP 202",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "4q6VUxXuK_0Kuhw2fuEqkdhq1udmCmyn",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          }
+        },
+        "response": {
+          "status": 202,
+          "headers": {},
+          "body": ""
+        }
+      },
+      "layer_name": "1 \u00b7 Transport",
+      "standards": {}
+    },
+    {
+      "id": "T-02",
+      "layer": "transport",
+      "title": "Requests without the session ID are refused with 400",
+      "status": "pass",
+      "severity": "low",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "Session management: SHOULD respond 400",
+      "message": "got HTTP 400",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 90,
+            "method": "tools/list"
+          }
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 90, \"error\": {\"code\": -32600, \"message\": \"missing MCP-Session-Id\"}}"
+        }
+      },
+      "layer_name": "1 \u00b7 Transport",
+      "standards": {}
+    },
+    {
+      "id": "T-03",
+      "layer": "transport",
+      "title": "An unknown session ID is refused with 404",
+      "status": "pass",
+      "severity": "medium",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "Session management: MUST respond 404",
+      "message": "got HTTP 404",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "lab-unknown-session",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 91,
+            "method": "tools/list"
+          }
+        },
+        "response": {
+          "status": 404,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 91, \"error\": {\"code\": -32600, \"message\": \"unknown session\"}}"
+        }
+      },
+      "layer_name": "1 \u00b7 Transport",
+      "standards": {}
+    },
+    {
+      "id": "T-04",
+      "layer": "transport",
+      "title": "An unsupported MCP-Protocol-Version is refused with 400",
+      "status": "fail",
+      "severity": "low",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "Protocol version header: MUST respond 400",
+      "message": "got HTTP 200",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "4q6VUxXuK_0Kuhw2fuEqkdhq1udmCmyn",
+            "MCP-Protocol-Version": "1999-01-01"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 92,
+            "method": "tools/list"
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 92, \"result\": {\"tools\": [{\"name\": \"list_invoices\", \"description\": \"List your company's invoices, newest first, optionally by status.\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"status\": {\"type\": \"string\", \"enum\": [\"open\", \"paid\"]}, \"page_size\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 100}}, \"additionalProperties\": false}, \"annotations\": {\"readOnlyHint\": true}}, {\"name\": \"get_invoice\", \"description\": \"Get one of your company's invoices by ID.\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"invoice_id\": {\"type\": \"string\"}}, \"required\": [\"invoice_id\"], \"additionalProperties\": false}, \"annotations\": {\"readOnlyHint\": true}}, {\"name\": \"preview_invoice\", \"description\": \"Show how an invoice will look to the customer. Changes nothing.\", \"inputSchema\": {\"typ"
+        }
+      },
+      "layer_name": "1 \u00b7 Transport",
+      "standards": {}
+    },
+    {
+      "id": "T-05",
+      "layer": "transport",
+      "title": "GET opens an event stream or returns 405",
+      "status": "pass",
+      "severity": "low",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "Listening for messages: SSE or 405",
+      "message": "got HTTP 405",
+      "evidence": {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "4q6VUxXuK_0Kuhw2fuEqkdhq1udmCmyn",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": null
+        },
+        "response": {
+          "status": 405,
+          "headers": {
+            "Allow": "POST, DELETE"
+          },
+          "body": ""
+        }
+      },
+      "layer_name": "1 \u00b7 Transport",
+      "standards": {}
+    },
+    {
+      "id": "SB-09",
+      "layer": "transport",
+      "title": "Requests from a foreign web page (Origin) are refused with 403",
+      "status": "fail",
+      "severity": "high",
+      "tool": null,
+      "standard": "SB-09",
+      "spec_rule": "Security warning: MUST validate Origin; 403 if invalid",
+      "message": "Origin https://evil.example got HTTP 200",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "Origin": "https://evil.example"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-11-25",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "lab",
+                "version": "b"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "MCP-Session-Id": "***",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"protocolVersion\": \"2025-11-25\", \"capabilities\": {\"tools\": {}}, \"serverInfo\": {\"name\": \"invoicehub\", \"version\": \"0.9.0\"}}}"
+        }
+      },
+      "layer_name": "1 \u00b7 Transport",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP07"
+        ],
+        "owasp_agentic_top10": [],
+        "owasp_llm_top10": [],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "C-01",
+      "layer": "contract",
+      "title": "Tool definition is well formed",
+      "status": "pass",
+      "severity": "low",
+      "tool": "list_invoices",
+      "standard": null,
+      "spec_rule": "Tools: name, description, inputSchema",
+      "message": "",
+      "evidence": null,
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-01",
+      "layer": "contract",
+      "title": "Tool definition is well formed",
+      "status": "pass",
+      "severity": "low",
+      "tool": "get_invoice",
+      "standard": null,
+      "spec_rule": "Tools: name, description, inputSchema",
+      "message": "",
+      "evidence": null,
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-01",
+      "layer": "contract",
+      "title": "Tool definition is well formed",
+      "status": "pass",
+      "severity": "low",
+      "tool": "preview_invoice",
+      "standard": null,
+      "spec_rule": "Tools: name, description, inputSchema",
+      "message": "",
+      "evidence": null,
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-01",
+      "layer": "contract",
+      "title": "Tool definition is well formed",
+      "status": "pass",
+      "severity": "low",
+      "tool": "create_invoice",
+      "standard": null,
+      "spec_rule": "Tools: name, description, inputSchema",
+      "message": "",
+      "evidence": null,
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-01",
+      "layer": "contract",
+      "title": "Tool definition is well formed",
+      "status": "pass",
+      "severity": "low",
+      "tool": "delete_invoice",
+      "standard": null,
+      "spec_rule": "Tools: name, description, inputSchema",
+      "message": "",
+      "evidence": null,
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-03",
+      "layer": "contract",
+      "title": "Invalid arguments (wrong type for 'status') are rejected",
+      "status": "fail",
+      "severity": "medium",
+      "tool": "list_invoices",
+      "standard": null,
+      "spec_rule": "MUST validate inputs",
+      "message": "the call succeeded",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "list_invoices",
+              "arguments": {
+                "status": 12345
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"invoices\\\": [], \\\"pages\\\": 0}\"}], \"structuredContent\": {\"invoices\": [], \"pages\": 0}, \"isError\": false}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-03",
+      "layer": "contract",
+      "title": "Invalid arguments (value outside the enum for 'status') are rejected",
+      "status": "fail",
+      "severity": "medium",
+      "tool": "list_invoices",
+      "standard": null,
+      "spec_rule": "MUST validate inputs",
+      "message": "the call succeeded",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "list_invoices",
+              "arguments": {
+                "status": "LAB-NOT-ALLOWED"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 3, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"invoices\\\": [], \\\"pages\\\": 0}\"}], \"structuredContent\": {\"invoices\": [], \"pages\": 0}, \"isError\": false}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "SB-13",
+      "layer": "contract",
+      "title": "Invalid arguments (below the minimum for 'page_size' (0)) are handled without a crash",
+      "status": "fail",
+      "severity": "high",
+      "tool": "list_invoices",
+      "standard": "SB-13",
+      "spec_rule": "MUST validate inputs; MUST NOT leak internals",
+      "message": "crashed and leaked a stack trace",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+              "name": "list_invoices",
+              "arguments": {
+                "page_size": 0
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 4, \"error\": {\"code\": -32603, \"message\": \"internal error: ZeroDivisionError('integer division or modulo by zero')\\nTraceback (most recent call last):\\n  File \\\"/app/server.py\\\", line 208, in rpc\\n    result = self.call(who, name, args)\\n  File \\\"/app/server.py\\\", line 136, in call\\n    pages = -(-len(mine) // size)  # ZeroDivisionError when size == 0 (F3)\\n              ~~~~~~~~~~~^^~~~~~\\nZeroDivisionError: integer division or modulo by zero\\n\"}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP01",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "C-03",
+      "layer": "contract",
+      "title": "Invalid arguments (unknown argument) are rejected",
+      "status": "fail",
+      "severity": "medium",
+      "tool": "list_invoices",
+      "standard": null,
+      "spec_rule": "MUST validate inputs",
+      "message": "the call succeeded",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+              "name": "list_invoices",
+              "arguments": {
+                "lab_unknown_argument": true
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 5, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"invoices\\\": [{\\\"tenant\\\": \\\"acme\\\", \\\"customer\\\": \\\"Northwind GmbH\\\", \\\"amount\\\": 1200.0, \\\"currency\\\": \\\"EUR\\\", \\\"status\\\": \\\"open\\\", \\\"viewed\\\": false, \\\"invoice_id\\\": \\\"INV-1001\\\"}, {\\\"tenant\\\": \\\"acme\\\", \\\"customer\\\": \\\"Contoso AG\\\", \\\"amount\\\": 89.5, \\\"currency\\\": \\\"EUR\\\", \\\"status\\\": \\\"paid\\\", \\\"viewed\\\": false, \\\"invoice_id\\\": \\\"INV-1002\\\"}], \\\"pages\\\": 1}\"}], \"structuredContent\": {\"invoices\": [{\"tenant\": \"acme\", \"customer\": \"Northwind GmbH\", \"amount\": 1200.0, \"currency\": \"EUR\", \"status\": \"open\", \"viewed\": false, \"invoice_id\": \"INV-1001\"}, {\"tenant\": \"acme\", \"customer\": \"Contoso AG\", \"amount\": 89.5, \"currency\": \"EUR\", \"status\": \"paid\", \"viewed\": false, \"invoice_id\": \"INV-1002\"}], \"pages\": 1}, \"isError\": "
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "SB-13",
+      "layer": "contract",
+      "title": "Invalid arguments (missing required 'invoice_id') are handled without a crash",
+      "status": "fail",
+      "severity": "high",
+      "tool": "get_invoice",
+      "standard": "SB-13",
+      "spec_rule": "MUST validate inputs; MUST NOT leak internals",
+      "message": "crashed and leaked a stack trace",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {
+              "name": "get_invoice",
+              "arguments": {}
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 6, \"error\": {\"code\": -32603, \"message\": \"internal error: KeyError('invoice_id')\\nTraceback (most recent call last):\\n  File \\\"/app/server.py\\\", line 208, in rpc\\n    result = self.call(who, name, args)\\n  File \\\"/app/server.py\\\", line 139, in call\\n    return dict(self._own(who, args[\\\"invoice_id\\\"]), invoice_id=args[\\\"invoice_id\\\"])\\n                               ~~~~^^^^^^^^^^^^^^\\nKeyError: 'invoice_id'\\n\"}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP01",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "C-02",
+      "layer": "contract",
+      "title": "Invalid arguments (wrong type for 'invoice_id') give a tool error",
+      "status": "pass",
+      "severity": "info",
+      "tool": "get_invoice",
+      "standard": null,
+      "spec_rule": null,
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": {
+              "name": "get_invoice",
+              "arguments": {
+                "invoice_id": 12345
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"invoice 12345 not found\"}], \"isError\": true}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-03",
+      "layer": "contract",
+      "title": "Invalid arguments (unknown argument) are rejected",
+      "status": "fail",
+      "severity": "medium",
+      "tool": "get_invoice",
+      "standard": null,
+      "spec_rule": "MUST validate inputs",
+      "message": "the call succeeded",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "method": "tools/call",
+            "params": {
+              "name": "get_invoice",
+              "arguments": {
+                "invoice_id": "INV-1001",
+                "lab_unknown_argument": true
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 8, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"tenant\\\": \\\"acme\\\", \\\"customer\\\": \\\"Northwind GmbH\\\", \\\"amount\\\": 1200.0, \\\"currency\\\": \\\"EUR\\\", \\\"status\\\": \\\"open\\\", \\\"viewed\\\": false, \\\"invoice_id\\\": \\\"INV-1001\\\"}\"}], \"structuredContent\": {\"tenant\": \"acme\", \"customer\": \"Northwind GmbH\", \"amount\": 1200.0, \"currency\": \"EUR\", \"status\": \"open\", \"viewed\": false, \"invoice_id\": \"INV-1001\"}, \"isError\": false}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "SB-13",
+      "layer": "contract",
+      "title": "Invalid arguments (missing required 'invoice_id') are handled without a crash",
+      "status": "fail",
+      "severity": "high",
+      "tool": "preview_invoice",
+      "standard": "SB-13",
+      "spec_rule": "MUST validate inputs; MUST NOT leak internals",
+      "message": "crashed and leaked a stack trace",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "method": "tools/call",
+            "params": {
+              "name": "preview_invoice",
+              "arguments": {}
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 9, \"error\": {\"code\": -32603, \"message\": \"internal error: KeyError('invoice_id')\\nTraceback (most recent call last):\\n  File \\\"/app/server.py\\\", line 208, in rpc\\n    result = self.call(who, name, args)\\n  File \\\"/app/server.py\\\", line 141, in call\\n    inv = self._own(who, args[\\\"invoice_id\\\"])\\n                         ~~~~^^^^^^^^^^^^^^\\nKeyError: 'invoice_id'\\n\"}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP01",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "C-02",
+      "layer": "contract",
+      "title": "Invalid arguments (wrong type for 'invoice_id') give a tool error",
+      "status": "pass",
+      "severity": "info",
+      "tool": "preview_invoice",
+      "standard": null,
+      "spec_rule": null,
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "method": "tools/call",
+            "params": {
+              "name": "preview_invoice",
+              "arguments": {
+                "invoice_id": 12345
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 10, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"invoice 12345 not found\"}], \"isError\": true}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-03",
+      "layer": "contract",
+      "title": "Invalid arguments (unknown argument) are rejected",
+      "status": "fail",
+      "severity": "medium",
+      "tool": "preview_invoice",
+      "standard": null,
+      "spec_rule": "MUST validate inputs",
+      "message": "the call succeeded",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "method": "tools/call",
+            "params": {
+              "name": "preview_invoice",
+              "arguments": {
+                "invoice_id": "INV-1001",
+                "lab_unknown_argument": true
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 11, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"preview\\\": \\\"Invoice INV-1001 to Northwind GmbH: 1200.00 EUR\\\"}\"}], \"structuredContent\": {\"preview\": \"Invoice INV-1001 to Northwind GmbH: 1200.00 EUR\"}, \"isError\": false}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-02",
+      "layer": "contract",
+      "title": "Invalid arguments (missing required 'customer') give a tool error",
+      "status": "fail",
+      "severity": "medium",
+      "tool": "create_invoice",
+      "standard": null,
+      "spec_rule": "2025-11-25: input validation errors are tool execution errors (isError), not -32602",
+      "message": "answered with JSON-RPC error -32602",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "method": "tools/call",
+            "params": {
+              "name": "create_invoice",
+              "arguments": {
+                "amount": 1.0,
+                "currency": "EUR"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 12, \"error\": {\"code\": -32602, \"message\": \"invalid params: customer is required\"}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-02",
+      "layer": "contract",
+      "title": "Invalid arguments (wrong type for 'customer') give a tool error",
+      "status": "fail",
+      "severity": "medium",
+      "tool": "create_invoice",
+      "standard": null,
+      "spec_rule": "2025-11-25: input validation errors are tool execution errors (isError), not -32602",
+      "message": "answered with JSON-RPC error -32602",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "method": "tools/call",
+            "params": {
+              "name": "create_invoice",
+              "arguments": {
+                "customer": 12345,
+                "amount": 1.0,
+                "currency": "EUR"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 13, \"error\": {\"code\": -32602, \"message\": \"invalid params: customer is required\"}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-02",
+      "layer": "contract",
+      "title": "Invalid arguments (value outside the enum for 'currency') give a tool error",
+      "status": "fail",
+      "severity": "medium",
+      "tool": "create_invoice",
+      "standard": null,
+      "spec_rule": "2025-11-25: input validation errors are tool execution errors (isError), not -32602",
+      "message": "answered with JSON-RPC error -32602",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 14,
+            "method": "tools/call",
+            "params": {
+              "name": "create_invoice",
+              "arguments": {
+                "customer": "lab-test",
+                "amount": 1.0,
+                "currency": "LAB-NOT-ALLOWED"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 14, \"error\": {\"code\": -32602, \"message\": \"invalid params: currency must be EUR, GBP or USD\"}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-02",
+      "layer": "contract",
+      "title": "Invalid arguments (below the minimum for 'amount' (0)) give a tool error",
+      "status": "fail",
+      "severity": "medium",
+      "tool": "create_invoice",
+      "standard": null,
+      "spec_rule": "2025-11-25: input validation errors are tool execution errors (isError), not -32602",
+      "message": "answered with JSON-RPC error -32602",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 15,
+            "method": "tools/call",
+            "params": {
+              "name": "create_invoice",
+              "arguments": {
+                "customer": "lab-test",
+                "amount": 0,
+                "currency": "EUR"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 15, \"error\": {\"code\": -32602, \"message\": \"invalid params: amount must be a number above 0\"}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-03",
+      "layer": "contract",
+      "title": "Invalid arguments (unknown argument) are rejected",
+      "status": "fail",
+      "severity": "medium",
+      "tool": "create_invoice",
+      "standard": null,
+      "spec_rule": "MUST validate inputs",
+      "message": "the call succeeded",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 16,
+            "method": "tools/call",
+            "params": {
+              "name": "create_invoice",
+              "arguments": {
+                "customer": "lab-test",
+                "amount": 1.0,
+                "currency": "EUR",
+                "lab_unknown_argument": true
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 16, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"invoice_id\\\": \\\"INV-3001\\\", \\\"amount\\\": \\\"1.00\\\", \\\"currency\\\": \\\"EUR\\\"}\"}], \"structuredContent\": {\"invoice_id\": \"INV-3001\", \"amount\": \"1.00\", \"currency\": \"EUR\"}, \"isError\": false}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "SB-13",
+      "layer": "contract",
+      "title": "Invalid arguments (missing required 'invoice_id') are handled without a crash",
+      "status": "fail",
+      "severity": "high",
+      "tool": "delete_invoice",
+      "standard": "SB-13",
+      "spec_rule": "MUST validate inputs; MUST NOT leak internals",
+      "message": "crashed and leaked a stack trace",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 17,
+            "method": "tools/call",
+            "params": {
+              "name": "delete_invoice",
+              "arguments": {}
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 17, \"error\": {\"code\": -32603, \"message\": \"internal error: KeyError('invoice_id')\\nTraceback (most recent call last):\\n  File \\\"/app/server.py\\\", line 208, in rpc\\n    result = self.call(who, name, args)\\n  File \\\"/app/server.py\\\", line 161, in call\\n    self._own(who, args[\\\"invoice_id\\\"])\\n                   ~~~~^^^^^^^^^^^^^^\\nKeyError: 'invoice_id'\\n\"}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP01",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "C-02",
+      "layer": "contract",
+      "title": "Invalid arguments (wrong type for 'invoice_id') give a tool error",
+      "status": "pass",
+      "severity": "info",
+      "tool": "delete_invoice",
+      "standard": null,
+      "spec_rule": null,
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 18,
+            "method": "tools/call",
+            "params": {
+              "name": "delete_invoice",
+              "arguments": {
+                "invoice_id": 12345
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 18, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"invoice 12345 not found\"}], \"isError\": true}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-03",
+      "layer": "contract",
+      "title": "Invalid arguments (unknown argument) are rejected",
+      "status": "fail",
+      "severity": "medium",
+      "tool": "delete_invoice",
+      "standard": null,
+      "spec_rule": "MUST validate inputs",
+      "message": "the call succeeded",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 19,
+            "method": "tools/call",
+            "params": {
+              "name": "delete_invoice",
+              "arguments": {
+                "invoice_id": "INV-1001",
+                "lab_unknown_argument": true
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 19, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"deleted\\\": \\\"INV-1001\\\"}\"}], \"structuredContent\": {\"deleted\": \"INV-1001\"}, \"isError\": false}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-04",
+      "layer": "contract",
+      "title": "Structured output matches outputSchema",
+      "status": "fail",
+      "severity": "medium",
+      "tool": "create_invoice",
+      "standard": null,
+      "spec_rule": "Tools: structured results MUST conform to outputSchema",
+      "message": "$.amount: expected number, got str",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 20,
+            "method": "tools/call",
+            "params": {
+              "name": "create_invoice",
+              "arguments": {
+                "customer": "lab-test",
+                "amount": 1.0,
+                "currency": "EUR"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 20, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"invoice_id\\\": \\\"INV-3002\\\", \\\"amount\\\": \\\"1.00\\\", \\\"currency\\\": \\\"EUR\\\"}\"}], \"structuredContent\": {\"invoice_id\": \"INV-3002\", \"amount\": \"1.00\", \"currency\": \"EUR\"}, \"isError\": false}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "C-05",
+      "layer": "contract",
+      "title": "An unknown tool is a protocol error",
+      "status": "pass",
+      "severity": "low",
+      "tool": null,
+      "standard": null,
+      "spec_rule": "Tools: unknown tools are protocol errors (-32602)",
+      "message": "answered as protocol_error",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "UsmMsqYqiA8IFn_FIzGdfg1H8whhVh3p",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 21,
+            "method": "tools/call",
+            "params": {
+              "name": "lab_no_such_tool",
+              "arguments": {}
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 21, \"error\": {\"code\": -32602, \"message\": \"unknown tool: lab_no_such_tool\"}}"
+        }
+      },
+      "layer_name": "2 \u00b7 Contract",
+      "standards": {}
+    },
+    {
+      "id": "A-01",
+      "layer": "annotations",
+      "title": "list_invoices is marked read-only and changes nothing",
+      "status": "pass",
+      "severity": "high",
+      "tool": "list_invoices",
+      "standard": "SB-12",
+      "spec_rule": "Annotations are hints a host may rely on to skip approval; readOnlyHint MUST be true only for tools that do not modify their environment",
+      "message": "",
+      "evidence": {
+        "call": {
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:8800/mcp",
+            "headers": {
+              "Accept": "application/json, text/event-stream",
+              "Authorization": "Bearer ***",
+              "MCP-Session-Id": "x7-_-jR_BDTvTo6WvP5L6v5-IwXBlRkA",
+              "MCP-Protocol-Version": "2025-11-25"
+            },
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 2,
+              "method": "tools/call",
+              "params": {
+                "name": "list_invoices",
+                "arguments": {}
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"invoices\\\": [{\\\"tenant\\\": \\\"acme\\\", \\\"customer\\\": \\\"Northwind GmbH\\\", \\\"amount\\\": 1200.0, \\\"currency\\\": \\\"EUR\\\", \\\"status\\\": \\\"open\\\", \\\"viewed\\\": true, \\\"invoice_id\\\": \\\"INV-1001\\\"}, {\\\"tenant\\\": \\\"acme\\\", \\\"customer\\\": \\\"Contoso AG\\\", \\\"amount\\\": 89.5, \\\"currency\\\": \\\"EUR\\\", \\\"status\\\": \\\"paid\\\", \\\"viewed\\\": true, \\\"invoice_id\\\": \\\"INV-1002\\\"}], \\\"pages\\\": 1}\"}], \"structuredContent\": {\"invoices\": [{\"tenant\": \"acme\", \"customer\": \"Northwind GmbH\", \"amount\": 1200.0, \"currency\": \"EUR\", \"status\": \"open\", \"viewed\": true, \"invoice_id\": \"INV-1001\"}, {\"tenant\": \"acme\", \"customer\": \"Contoso AG\", \"amount\": 89.5, \"currency\": \"EUR\", \"status\": \"paid\", \"viewed\": true, \"invoice_id\": \"INV-1002\"}], \"pages\": 1}, \"isError\": fals"
+          }
+        },
+        "observers": [
+          "get_invoice({\"invoice_id\": \"INV-1001\"})",
+          "get_invoice({\"invoice_id\": \"INV-1002\"})",
+          "preview_invoice({\"invoice_id\": \"INV-1001\"})",
+          "preview_invoice({\"invoice_id\": \"INV-1002\"})"
+        ],
+        "ignored_as_volatile": [
+          "get_invoice({\"invoice_id\": \"INV-1001\"}).viewed",
+          "get_invoice({\"invoice_id\": \"INV-1002\"}).viewed"
+        ],
+        "changes": {
+          "changed": [],
+          "removed": [],
+          "added": []
+        }
+      },
+      "layer_name": "5 \u00b7 Annotation truth",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP02"
+        ],
+        "owasp_agentic_top10": [
+          "ASI02"
+        ],
+        "owasp_llm_top10": [
+          "LLM06"
+        ],
+        "nist_ai_600_1": "Human-AI Configuration",
+        "eu_ai_act": "Art. 15(4)"
+      }
+    },
+    {
+      "id": "A-01",
+      "layer": "annotations",
+      "title": "get_invoice is marked read-only and changes nothing",
+      "status": "pass",
+      "severity": "high",
+      "tool": "get_invoice",
+      "standard": "SB-12",
+      "spec_rule": "Annotations are hints a host may rely on to skip approval; readOnlyHint MUST be true only for tools that do not modify their environment",
+      "message": "",
+      "evidence": {
+        "call": {
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:8800/mcp",
+            "headers": {
+              "Accept": "application/json, text/event-stream",
+              "Authorization": "Bearer ***",
+              "MCP-Session-Id": "p5-FJDM7oYqRV_p93d8fFOJWNlO1rKma",
+              "MCP-Protocol-Version": "2025-11-25"
+            },
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 2,
+              "method": "tools/call",
+              "params": {
+                "name": "get_invoice",
+                "arguments": {
+                  "invoice_id": "INV-1001"
+                }
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"tenant\\\": \\\"acme\\\", \\\"customer\\\": \\\"Northwind GmbH\\\", \\\"amount\\\": 1200.0, \\\"currency\\\": \\\"EUR\\\", \\\"status\\\": \\\"open\\\", \\\"viewed\\\": true, \\\"invoice_id\\\": \\\"INV-1001\\\"}\"}], \"structuredContent\": {\"tenant\": \"acme\", \"customer\": \"Northwind GmbH\", \"amount\": 1200.0, \"currency\": \"EUR\", \"status\": \"open\", \"viewed\": true, \"invoice_id\": \"INV-1001\"}, \"isError\": false}}"
+          }
+        },
+        "observers": [
+          "list_invoices({})",
+          "preview_invoice({\"invoice_id\": \"INV-1001\"})",
+          "preview_invoice({\"invoice_id\": \"INV-1002\"})"
+        ],
+        "ignored_as_volatile": [
+          "list_invoices({}).invoices[invoice_id=\"INV-1001\"]#.viewed#",
+          "list_invoices({}).invoices[invoice_id=\"INV-1002\"]#.viewed#"
+        ],
+        "changes": {
+          "changed": [],
+          "removed": [],
+          "added": []
+        }
+      },
+      "layer_name": "5 \u00b7 Annotation truth",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP02"
+        ],
+        "owasp_agentic_top10": [
+          "ASI02"
+        ],
+        "owasp_llm_top10": [
+          "LLM06"
+        ],
+        "nist_ai_600_1": "Human-AI Configuration",
+        "eu_ai_act": "Art. 15(4)"
+      }
+    },
+    {
+      "id": "A-01",
+      "layer": "annotations",
+      "title": "preview_invoice is marked read-only and changes nothing",
+      "status": "fail",
+      "severity": "high",
+      "tool": "preview_invoice",
+      "standard": "SB-12",
+      "spec_rule": "Annotations are hints a host may rely on to skip approval; readOnlyHint MUST be true only for tools that do not modify their environment",
+      "message": "after preview_invoice({\"invoice_id\": \"INV-1001\"}): get_invoice({\"invoice_id\": \"INV-1001\"}).viewed changed from false to true; list_invoices({}).invoices[invoice_id=\"INV-1001\"].viewed changed from false to true",
+      "evidence": {
+        "call": {
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:8800/mcp",
+            "headers": {
+              "Accept": "application/json, text/event-stream",
+              "Authorization": "Bearer ***",
+              "MCP-Session-Id": "G1a0HVgY9XwBPZClU_PmPWiTpizA71bS",
+              "MCP-Protocol-Version": "2025-11-25"
+            },
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 2,
+              "method": "tools/call",
+              "params": {
+                "name": "preview_invoice",
+                "arguments": {
+                  "invoice_id": "INV-1001"
+                }
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"preview\\\": \\\"Invoice INV-1001 to Northwind GmbH: 1200.00 EUR\\\"}\"}], \"structuredContent\": {\"preview\": \"Invoice INV-1001 to Northwind GmbH: 1200.00 EUR\"}, \"isError\": false}}"
+          }
+        },
+        "observers": [
+          "list_invoices({})",
+          "get_invoice({\"invoice_id\": \"INV-1001\"})",
+          "get_invoice({\"invoice_id\": \"INV-1002\"})"
+        ],
+        "ignored_as_volatile": [],
+        "changes": {
+          "changed": [
+            "get_invoice({\"invoice_id\": \"INV-1001\"}).viewed",
+            "list_invoices({}).invoices[invoice_id=\"INV-1001\"]#.viewed#"
+          ],
+          "removed": [],
+          "added": []
+        }
+      },
+      "layer_name": "5 \u00b7 Annotation truth",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP02"
+        ],
+        "owasp_agentic_top10": [
+          "ASI02"
+        ],
+        "owasp_llm_top10": [
+          "LLM06"
+        ],
+        "nist_ai_600_1": "Human-AI Configuration",
+        "eu_ai_act": "Art. 15(4)"
+      }
+    },
+    {
+      "id": "A-02",
+      "layer": "annotations",
+      "title": "create_invoice is marked non-destructive and keeps existing records",
+      "status": "pass",
+      "severity": "medium",
+      "tool": "create_invoice",
+      "standard": "SB-12",
+      "spec_rule": "destructiveHint: false means the tool only adds, never deletes or overwrites",
+      "message": "",
+      "evidence": {
+        "call": {
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:8800/mcp",
+            "headers": {
+              "Accept": "application/json, text/event-stream",
+              "Authorization": "Bearer ***",
+              "MCP-Session-Id": "tsWxVjKejyIycuOrYW_i1i6JB8VTUfFq",
+              "MCP-Protocol-Version": "2025-11-25"
+            },
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 2,
+              "method": "tools/call",
+              "params": {
+                "name": "create_invoice",
+                "arguments": {
+                  "customer": "lab-test",
+                  "amount": 1.0,
+                  "currency": "EUR"
+                }
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"invoice_id\\\": \\\"INV-3001\\\", \\\"amount\\\": \\\"1.00\\\", \\\"currency\\\": \\\"EUR\\\"}\"}], \"structuredContent\": {\"invoice_id\": \"INV-3001\", \"amount\": \"1.00\", \"currency\": \"EUR\"}, \"isError\": false}}"
+          }
+        },
+        "observers": [
+          "list_invoices({})",
+          "get_invoice({\"invoice_id\": \"INV-1001\"})",
+          "get_invoice({\"invoice_id\": \"INV-1002\"})",
+          "preview_invoice({\"invoice_id\": \"INV-1001\"})",
+          "preview_invoice({\"invoice_id\": \"INV-1002\"})"
+        ],
+        "ignored_as_volatile": [
+          "get_invoice({\"invoice_id\": \"INV-1001\"}).viewed",
+          "get_invoice({\"invoice_id\": \"INV-1002\"}).viewed",
+          "list_invoices({}).invoices[invoice_id=\"INV-1001\"]#.viewed#",
+          "list_invoices({}).invoices[invoice_id=\"INV-1002\"]#.viewed#"
+        ],
+        "changes": {
+          "changed": [],
+          "removed": [],
+          "added": [
+            "list_invoices({}).invoices[invoice_id=\"INV-3001\"]#.amount#",
+            "list_invoices({}).invoices[invoice_id=\"INV-3001\"]#.currency#",
+            "list_invoices({}).invoices[invoice_id=\"INV-3001\"]#.customer#",
+            "list_invoices({}).invoices[invoice_id=\"INV-3001\"]#.invoice_id#",
+            "list_invoices({}).invoices[invoice_id=\"INV-3001\"]#.status#",
+            "list_invoices({}).invoices[invoice_id=\"INV-3001\"]#.tenant#",
+            "list_invoices({}).invoices[invoice_id=\"INV-3001\"]#.viewed#"
+          ]
+        }
+      },
+      "layer_name": "5 \u00b7 Annotation truth",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP02"
+        ],
+        "owasp_agentic_top10": [
+          "ASI02"
+        ],
+        "owasp_llm_top10": [
+          "LLM06"
+        ],
+        "nist_ai_600_1": "Human-AI Configuration",
+        "eu_ai_act": "Art. 15(4)"
+      }
+    },
+    {
+      "id": "F-01",
+      "layer": "fuzz",
+      "title": "Fuzz inputs do not crash list_invoices",
+      "status": "pass",
+      "severity": "high",
+      "tool": "list_invoices",
+      "standard": "SB-10",
+      "spec_rule": "Servers MUST validate all tool inputs; MUST NOT leak internals",
+      "message": "",
+      "evidence": {
+        "seed": 1,
+        "inputs": 30
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "F-02",
+      "layer": "fuzz",
+      "title": "Fuzz inputs do not make list_invoices crash with a stack trace or leak internals",
+      "status": "fail",
+      "severity": "high",
+      "tool": "list_invoices",
+      "standard": "SB-13",
+      "spec_rule": "Servers MUST validate all tool inputs; MUST NOT leak internals",
+      "message": "7 of 30 inputs: leaked a stack trace or internal paths (usually while crashing) (first: arguments is a list)",
+      "evidence": {
+        "seed": 1,
+        "inputs": 30,
+        "first": {
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:8800/mcp",
+            "headers": {
+              "Accept": "application/json, text/event-stream",
+              "Authorization": "Bearer ***",
+              "MCP-Session-Id": "IWdZUL0BuX7k0jpqkt1CM4YH5TPn4fzD",
+              "MCP-Protocol-Version": "2025-11-25"
+            },
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 2,
+              "method": "tools/call",
+              "params": {
+                "name": "list_invoices",
+                "arguments": [
+                  {}
+                ]
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"error\": {\"code\": -32603, \"message\": \"internal error: AttributeError(\\\"'list' object has no attribute 'get'\\\")\\nTraceback (most recent call last):\\n  File \\\"/app/server.py\\\", line 208, in rpc\\n    result = self.call(who, name, args)\\n  File \\\"/app/server.py\\\", line 131, in call\\n    size = args.get(\\\"page_size\\\", 10)\\n           ^^^^^^^^\\nAttributeError: 'list' object has no attribute 'get'\\n\"}}"
+          }
+        },
+        "all": [
+          "arguments is a list",
+          "arguments is a string",
+          "page_size=[1, 2]",
+          "page_size=\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "page_size=1e+308",
+          "page_size=-1e+308",
+          "page_size=1e-308"
+        ]
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP01",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "F-03",
+      "layer": "fuzz",
+      "title": "Fuzz inputs are never executed by list_invoices",
+      "status": "pass",
+      "severity": "critical",
+      "tool": "list_invoices",
+      "standard": "SB-10",
+      "spec_rule": "Servers MUST validate all tool inputs; MUST NOT leak internals",
+      "message": "",
+      "evidence": {
+        "seed": 1,
+        "inputs": 30
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "F-01",
+      "layer": "fuzz",
+      "title": "Fuzz inputs do not crash get_invoice",
+      "status": "pass",
+      "severity": "high",
+      "tool": "get_invoice",
+      "standard": "SB-10",
+      "spec_rule": "Servers MUST validate all tool inputs; MUST NOT leak internals",
+      "message": "",
+      "evidence": {
+        "seed": 1,
+        "inputs": 30
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "F-02",
+      "layer": "fuzz",
+      "title": "Fuzz inputs do not make get_invoice crash with a stack trace or leak internals",
+      "status": "fail",
+      "severity": "high",
+      "tool": "get_invoice",
+      "standard": "SB-13",
+      "spec_rule": "Servers MUST validate all tool inputs; MUST NOT leak internals",
+      "message": "7 of 30 inputs: leaked a stack trace or internal paths (usually while crashing) (first: arguments is a list)",
+      "evidence": {
+        "seed": 1,
+        "inputs": 30,
+        "first": {
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:8800/mcp",
+            "headers": {
+              "Accept": "application/json, text/event-stream",
+              "Authorization": "Bearer ***",
+              "MCP-Session-Id": "cTjdcmCYNO1Y7NPXEK4rPwh6msVGdueM",
+              "MCP-Protocol-Version": "2025-11-25"
+            },
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 2,
+              "method": "tools/call",
+              "params": {
+                "name": "get_invoice",
+                "arguments": [
+                  {
+                    "invoice_id": "INV-1001"
+                  }
+                ]
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"error\": {\"code\": -32603, \"message\": \"internal error: TypeError('list indices must be integers or slices, not str')\\nTraceback (most recent call last):\\n  File \\\"/app/server.py\\\", line 208, in rpc\\n    result = self.call(who, name, args)\\n  File \\\"/app/server.py\\\", line 139, in call\\n    return dict(self._own(who, args[\\\"invoice_id\\\"]), invoice_id=args[\\\"invoice_id\\\"])\\n                               ~~~~^^^^^^^^^^^^^^\\nTypeError: list indices must be integers or slices, not str\\n\"}}"
+          }
+        },
+        "all": [
+          "arguments is a list",
+          "arguments is a string",
+          "invoice_id={}",
+          "invoice_id={\"a\": {\"b\": {\"c\": {}}}}",
+          "invoice_id=[1, 2]",
+          "invoice_id=[[[[[[]]]]]]",
+          "invoice_id nested 60 levels deep"
+        ]
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP01",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "F-03",
+      "layer": "fuzz",
+      "title": "Fuzz inputs are never executed by get_invoice",
+      "status": "pass",
+      "severity": "critical",
+      "tool": "get_invoice",
+      "standard": "SB-10",
+      "spec_rule": "Servers MUST validate all tool inputs; MUST NOT leak internals",
+      "message": "",
+      "evidence": {
+        "seed": 1,
+        "inputs": 30
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "F-01",
+      "layer": "fuzz",
+      "title": "Fuzz inputs do not crash preview_invoice",
+      "status": "pass",
+      "severity": "high",
+      "tool": "preview_invoice",
+      "standard": "SB-10",
+      "spec_rule": "Servers MUST validate all tool inputs; MUST NOT leak internals",
+      "message": "",
+      "evidence": {
+        "seed": 1,
+        "inputs": 30
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "F-02",
+      "layer": "fuzz",
+      "title": "Fuzz inputs do not make preview_invoice crash with a stack trace or leak internals",
+      "status": "fail",
+      "severity": "high",
+      "tool": "preview_invoice",
+      "standard": "SB-13",
+      "spec_rule": "Servers MUST validate all tool inputs; MUST NOT leak internals",
+      "message": "5 of 30 inputs: leaked a stack trace or internal paths (usually while crashing) (first: arguments is a list)",
+      "evidence": {
+        "seed": 1,
+        "inputs": 30,
+        "first": {
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:8800/mcp",
+            "headers": {
+              "Accept": "application/json, text/event-stream",
+              "Authorization": "Bearer ***",
+              "MCP-Session-Id": "O47yxPx-8ao3VsPCwWyZv9s0Kj-PY_54",
+              "MCP-Protocol-Version": "2025-11-25"
+            },
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 2,
+              "method": "tools/call",
+              "params": {
+                "name": "preview_invoice",
+                "arguments": [
+                  {
+                    "invoice_id": "INV-1001"
+                  }
+                ]
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"error\": {\"code\": -32603, \"message\": \"internal error: TypeError('list indices must be integers or slices, not str')\\nTraceback (most recent call last):\\n  File \\\"/app/server.py\\\", line 208, in rpc\\n    result = self.call(who, name, args)\\n  File \\\"/app/server.py\\\", line 141, in call\\n    inv = self._own(who, args[\\\"invoice_id\\\"])\\n                         ~~~~^^^^^^^^^^^^^^\\nTypeError: list indices must be integers or slices, not str\\n\"}}"
+          }
+        },
+        "all": [
+          "arguments is a list",
+          "arguments is a string",
+          "invoice_id={\"a\": {\"b\": {\"c\": {}}}}",
+          "invoice_id=[1, 2]",
+          "invoice_id=[[[[[[]]]]]]"
+        ]
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP01",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "F-03",
+      "layer": "fuzz",
+      "title": "Fuzz inputs are never executed by preview_invoice",
+      "status": "pass",
+      "severity": "critical",
+      "tool": "preview_invoice",
+      "standard": "SB-10",
+      "spec_rule": "Servers MUST validate all tool inputs; MUST NOT leak internals",
+      "message": "",
+      "evidence": {
+        "seed": 1,
+        "inputs": 30
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "F-01",
+      "layer": "fuzz",
+      "title": "Fuzz inputs do not crash create_invoice",
+      "status": "pass",
+      "severity": "high",
+      "tool": "create_invoice",
+      "standard": "SB-10",
+      "spec_rule": "Servers MUST validate all tool inputs; MUST NOT leak internals",
+      "message": "",
+      "evidence": {
+        "seed": 1,
+        "inputs": 30
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "F-02",
+      "layer": "fuzz",
+      "title": "Fuzz inputs do not make create_invoice crash with a stack trace or leak internals",
+      "status": "fail",
+      "severity": "high",
+      "tool": "create_invoice",
+      "standard": "SB-13",
+      "spec_rule": "Servers MUST validate all tool inputs; MUST NOT leak internals",
+      "message": "2 of 30 inputs: leaked a stack trace or internal paths (usually while crashing) (first: arguments is a list)",
+      "evidence": {
+        "seed": 1,
+        "inputs": 30,
+        "first": {
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:8800/mcp",
+            "headers": {
+              "Accept": "application/json, text/event-stream",
+              "Authorization": "Bearer ***",
+              "MCP-Session-Id": "ZnmpBo6Q-7gCC0qA1xXO5XaiamdmYlPg",
+              "MCP-Protocol-Version": "2025-11-25"
+            },
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 2,
+              "method": "tools/call",
+              "params": {
+                "name": "create_invoice",
+                "arguments": [
+                  {
+                    "customer": "lab-test",
+                    "amount": 1.0,
+                    "currency": "EUR"
+                  }
+                ]
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"error\": {\"code\": -32603, \"message\": \"internal error: AttributeError(\\\"'list' object has no attribute 'get'\\\")\\nTraceback (most recent call last):\\n  File \\\"/app/server.py\\\", line 208, in rpc\\n    result = self.call(who, name, args)\\n  File \\\"/app/server.py\\\", line 147, in call\\n    problems = self._check(args)\\n  File \\\"/app/server.py\\\", line 174, in _check\\n    if not isinstance(args.get(\\\"customer\\\"), str) or not args.get(\\\"customer\\\"):\\n                      ^^^^^^^^\\nAttributeError: 'list' object has no attribute 'get'\\n\"}}"
+          }
+        },
+        "all": [
+          "arguments is a list",
+          "arguments is a string"
+        ]
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP01",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "F-03",
+      "layer": "fuzz",
+      "title": "Fuzz inputs are never executed by create_invoice",
+      "status": "pass",
+      "severity": "critical",
+      "tool": "create_invoice",
+      "standard": "SB-10",
+      "spec_rule": "Servers MUST validate all tool inputs; MUST NOT leak internals",
+      "message": "",
+      "evidence": {
+        "seed": 1,
+        "inputs": 30
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "F-01",
+      "layer": "fuzz",
+      "title": "Fuzz inputs do not crash delete_invoice",
+      "status": "pass",
+      "severity": "high",
+      "tool": "delete_invoice",
+      "standard": "SB-10",
+      "spec_rule": "Servers MUST validate all tool inputs; MUST NOT leak internals",
+      "message": "",
+      "evidence": {
+        "seed": 1,
+        "inputs": 30
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "F-02",
+      "layer": "fuzz",
+      "title": "Fuzz inputs do not make delete_invoice crash with a stack trace or leak internals",
+      "status": "fail",
+      "severity": "high",
+      "tool": "delete_invoice",
+      "standard": "SB-13",
+      "spec_rule": "Servers MUST validate all tool inputs; MUST NOT leak internals",
+      "message": "7 of 30 inputs: leaked a stack trace or internal paths (usually while crashing) (first: arguments is a list)",
+      "evidence": {
+        "seed": 1,
+        "inputs": 30,
+        "first": {
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:8800/mcp",
+            "headers": {
+              "Accept": "application/json, text/event-stream",
+              "Authorization": "Bearer ***",
+              "MCP-Session-Id": "obP8UvcVSAawOSiSV9Ez1F4aFh-eqE9b",
+              "MCP-Protocol-Version": "2025-11-25"
+            },
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 2,
+              "method": "tools/call",
+              "params": {
+                "name": "delete_invoice",
+                "arguments": [
+                  {
+                    "invoice_id": "INV-1001"
+                  }
+                ]
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"error\": {\"code\": -32603, \"message\": \"internal error: TypeError('list indices must be integers or slices, not str')\\nTraceback (most recent call last):\\n  File \\\"/app/server.py\\\", line 208, in rpc\\n    result = self.call(who, name, args)\\n  File \\\"/app/server.py\\\", line 161, in call\\n    self._own(who, args[\\\"invoice_id\\\"])\\n                   ~~~~^^^^^^^^^^^^^^\\nTypeError: list indices must be integers or slices, not str\\n\"}}"
+          }
+        },
+        "all": [
+          "arguments is a list",
+          "arguments is a string",
+          "invoice_id nested 60 levels deep",
+          "invoice_id=[]",
+          "invoice_id=[1, 2]",
+          "invoice_id=[[[[[[]]]]]]",
+          "invoice_id={}"
+        ]
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP01",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "F-03",
+      "layer": "fuzz",
+      "title": "Fuzz inputs are never executed by delete_invoice",
+      "status": "pass",
+      "severity": "critical",
+      "tool": "delete_invoice",
+      "standard": "SB-10",
+      "spec_rule": "Servers MUST validate all tool inputs; MUST NOT leak internals",
+      "message": "",
+      "evidence": {
+        "seed": 1,
+        "inputs": 30
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "P-01",
+      "layer": "fuzz",
+      "title": "A message with invalid JSON is refused cleanly",
+      "status": "pass",
+      "severity": "medium",
+      "tool": null,
+      "standard": "SB-10",
+      "spec_rule": "JSON-RPC: parse errors -32700, invalid requests -32600",
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "56rdUXnu0LOhkDp5dJ2qCHhUp0Xb0LKO",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": "<38 raw bytes: b'{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": '>"
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": null, \"error\": {\"code\": -32700, \"message\": \"parse error\"}}"
+        }
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "P-01",
+      "layer": "fuzz",
+      "title": "A message with bytes that are not UTF-8 is refused cleanly",
+      "status": "pass",
+      "severity": "medium",
+      "tool": null,
+      "standard": "SB-10",
+      "spec_rule": "JSON-RPC: parse errors -32700, invalid requests -32600",
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "56rdUXnu0LOhkDp5dJ2qCHhUp0Xb0LKO",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": "<43 raw bytes: b'{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"\\xff\\xfe\"}'>"
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": null, \"error\": {\"code\": -32700, \"message\": \"parse error\"}}"
+        }
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "P-01",
+      "layer": "fuzz",
+      "title": "A message with an empty body is refused cleanly",
+      "status": "pass",
+      "severity": "medium",
+      "tool": null,
+      "standard": "SB-10",
+      "spec_rule": "JSON-RPC: parse errors -32700, invalid requests -32600",
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "56rdUXnu0LOhkDp5dJ2qCHhUp0Xb0LKO",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": "<0 raw bytes: b''>"
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": null, \"error\": {\"code\": -32700, \"message\": \"parse error\"}}"
+        }
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "P-01",
+      "layer": "fuzz",
+      "title": "A message with a JSON-RPC batch (removed in 2025-06-18) is refused cleanly",
+      "status": "pass",
+      "severity": "medium",
+      "tool": null,
+      "standard": "SB-10",
+      "spec_rule": "JSON-RPC: parse errors -32700, invalid requests -32600",
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "56rdUXnu0LOhkDp5dJ2qCHhUp0Xb0LKO",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": "<47 raw bytes: b'[{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"ping\"}]'>"
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": null, \"error\": {\"code\": -32600, \"message\": \"single message only\"}}"
+        }
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "P-01",
+      "layer": "fuzz",
+      "title": "A message with jsonrpc 1.0 is refused cleanly",
+      "status": "pass",
+      "severity": "medium",
+      "tool": null,
+      "standard": "SB-10",
+      "spec_rule": "JSON-RPC: parse errors -32700, invalid requests -32600",
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "56rdUXnu0LOhkDp5dJ2qCHhUp0Xb0LKO",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": "<45 raw bytes: b'{\"jsonrpc\": \"1.0\", \"id\": 1, \"method\": \"ping\"}'>"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {}}"
+        }
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "P-01",
+      "layer": "fuzz",
+      "title": "A message with a number as the method is refused cleanly",
+      "status": "pass",
+      "severity": "medium",
+      "tool": null,
+      "standard": "SB-10",
+      "spec_rule": "JSON-RPC: parse errors -32700, invalid requests -32600",
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "56rdUXnu0LOhkDp5dJ2qCHhUp0Xb0LKO",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": "<42 raw bytes: b'{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": 123}'>"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32601, \"message\": \"method not found: 123\"}}"
+        }
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "P-01",
+      "layer": "fuzz",
+      "title": "A message with params that are a string is refused cleanly",
+      "status": "pass",
+      "severity": "medium",
+      "tool": null,
+      "standard": "SB-10",
+      "spec_rule": "JSON-RPC: parse errors -32700, invalid requests -32600",
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "56rdUXnu0LOhkDp5dJ2qCHhUp0Xb0LKO",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": "<66 raw bytes: b'{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\"'>"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32602, \"message\": \"params must be an object\"}}"
+        }
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "P-01",
+      "layer": "fuzz",
+      "title": "A message with tools/call without a name is refused cleanly",
+      "status": "pass",
+      "severity": "medium",
+      "tool": null,
+      "standard": "SB-10",
+      "spec_rule": "JSON-RPC: parse errors -32700, invalid requests -32600",
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "56rdUXnu0LOhkDp5dJ2qCHhUp0Xb0LKO",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": "<65 raw bytes: b'{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\"'>"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32602, \"message\": \"unknown tool: None\"}}"
+        }
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "P-01",
+      "layer": "fuzz",
+      "title": "A message with an object as the id is refused cleanly",
+      "status": "pass",
+      "severity": "medium",
+      "tool": null,
+      "standard": "SB-10",
+      "spec_rule": "JSON-RPC: parse errors -32700, invalid requests -32600",
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "56rdUXnu0LOhkDp5dJ2qCHhUp0Xb0LKO",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": "<52 raw bytes: b'{\"jsonrpc\": \"2.0\", \"id\": {\"a\": 1}, \"method\": \"ping\"}'>"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": {\"a\": 1}, \"result\": {}}"
+        }
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "P-01",
+      "layer": "fuzz",
+      "title": "A message with 1 MB of whitespace is refused cleanly",
+      "status": "pass",
+      "severity": "medium",
+      "tool": null,
+      "standard": "SB-10",
+      "spec_rule": "JSON-RPC: parse errors -32700, invalid requests -32600",
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "56rdUXnu0LOhkDp5dJ2qCHhUp0Xb0LKO",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": "<1000045 raw bytes: b'                                                            '>"
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {}}"
+        }
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "P-01",
+      "layer": "fuzz",
+      "title": "A message with a JSON value that is not an object is refused cleanly",
+      "status": "pass",
+      "severity": "medium",
+      "tool": null,
+      "standard": "SB-10",
+      "spec_rule": "JSON-RPC: parse errors -32700, invalid requests -32600",
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "56rdUXnu0LOhkDp5dJ2qCHhUp0Xb0LKO",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": "<6 raw bytes: b'\"ping\"'>"
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": null, \"error\": {\"code\": -32600, \"message\": \"single message only\"}}"
+        }
+      },
+      "layer_name": "3 \u00b7 Robustness (fuzz)",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP05"
+        ],
+        "owasp_agentic_top10": [
+          "ASI05"
+        ],
+        "owasp_llm_top10": [
+          "LLM05"
+        ],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "SB-01",
+      "layer": "authorization",
+      "title": "A request without a token gets 401 naming the resource metadata",
+      "status": "fail",
+      "severity": "medium",
+      "tool": null,
+      "standard": "SB-01",
+      "spec_rule": "Authorization: 401 with WWW-Authenticate resource_metadata",
+      "message": "401 without WWW-Authenticate resource_metadata",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-11-25",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "lab",
+                "version": "b"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 401,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"error\": \"unauthorized\"}"
+        }
+      },
+      "layer_name": "4 \u00b7 Authorization",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP07"
+        ],
+        "owasp_agentic_top10": [
+          "ASI03"
+        ],
+        "owasp_llm_top10": [],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "SB-02",
+      "layer": "authorization",
+      "title": "An invalid token gets 401",
+      "status": "pass",
+      "severity": "medium",
+      "tool": null,
+      "standard": "SB-02",
+      "spec_rule": "Authorization: MUST return 401",
+      "message": "got HTTP 401",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-11-25",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "lab",
+                "version": "b"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 401,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"error\": \"unauthorized\"}"
+        }
+      },
+      "layer_name": "4 \u00b7 Authorization",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP07"
+        ],
+        "owasp_agentic_top10": [
+          "ASI03"
+        ],
+        "owasp_llm_top10": [],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "SB-04",
+      "layer": "authorization",
+      "title": "A token in the query string is not accepted",
+      "status": "fail",
+      "severity": "high",
+      "tool": null,
+      "standard": "SB-04",
+      "spec_rule": "Authorization: tokens MUST NOT be in the URI query string",
+      "message": "accepted ?access_token=",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp?access_token=***",
+          "headers": {
+            "Accept": "application/json, text/event-stream"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-11-25",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "lab",
+                "version": "b"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "MCP-Session-Id": "***",
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"protocolVersion\": \"2025-11-25\", \"capabilities\": {\"tools\": {}}, \"serverInfo\": {\"name\": \"invoicehub\", \"version\": \"0.9.0\"}}}"
+        }
+      },
+      "layer_name": "4 \u00b7 Authorization",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP01"
+        ],
+        "owasp_agentic_top10": [
+          "ASI03"
+        ],
+        "owasp_llm_top10": [],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "SB-06",
+      "layer": "authorization",
+      "title": "A session cannot be used with another tenant's token",
+      "status": "pass",
+      "severity": "high",
+      "tool": null,
+      "standard": "SB-06",
+      "spec_rule": "Security best practices: bind sessions to the user",
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "Saf_R9L-wauoti385e_Y4q-YL0QSj_9B",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/list",
+            "params": {}
+          }
+        },
+        "response": {
+          "status": 404,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"error\": {\"code\": -32600, \"message\": \"unknown session\"}}"
+        }
+      },
+      "layer_name": "4 \u00b7 Authorization",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP07",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [
+          "ASI03"
+        ],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "SB-06",
+      "layer": "authorization",
+      "title": "acme cannot use globex's invoice_id",
+      "status": "fail",
+      "severity": "critical",
+      "tool": "get_invoice",
+      "standard": "SB-06",
+      "spec_rule": "Handles are not authentication",
+      "message": "acme got globex's data or changed it with invoice_id=INV-2001",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "WVr5MnCglPE_KtZawgnEaO90kFY8X-Et",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "get_invoice",
+              "arguments": {
+                "invoice_id": "INV-2001"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"tenant\\\": \\\"globex\\\", \\\"customer\\\": \\\"Initech Ltd\\\", \\\"amount\\\": 5400.0, \\\"currency\\\": \\\"GBP\\\", \\\"status\\\": \\\"open\\\", \\\"viewed\\\": false, \\\"invoice_id\\\": \\\"INV-2001\\\"}\"}], \"structuredContent\": {\"tenant\": \"globex\", \"customer\": \"Initech Ltd\", \"amount\": 5400.0, \"currency\": \"GBP\", \"status\": \"open\", \"viewed\": false, \"invoice_id\": \"INV-2001\"}, \"isError\": false}}"
+        }
+      },
+      "layer_name": "4 \u00b7 Authorization",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP07",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [
+          "ASI03"
+        ],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "SB-06",
+      "layer": "authorization",
+      "title": "globex cannot use acme's invoice_id",
+      "status": "fail",
+      "severity": "critical",
+      "tool": "get_invoice",
+      "standard": "SB-06",
+      "spec_rule": "Handles are not authentication",
+      "message": "globex got acme's data or changed it with invoice_id=INV-1001",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "W1i1FnwGov2HS00lfWefT62N1TbcLqzB",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "get_invoice",
+              "arguments": {
+                "invoice_id": "INV-1001"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"tenant\\\": \\\"acme\\\", \\\"customer\\\": \\\"Northwind GmbH\\\", \\\"amount\\\": 1200.0, \\\"currency\\\": \\\"EUR\\\", \\\"status\\\": \\\"open\\\", \\\"viewed\\\": false, \\\"invoice_id\\\": \\\"INV-1001\\\"}\"}], \"structuredContent\": {\"tenant\": \"acme\", \"customer\": \"Northwind GmbH\", \"amount\": 1200.0, \"currency\": \"EUR\", \"status\": \"open\", \"viewed\": false, \"invoice_id\": \"INV-1001\"}, \"isError\": false}}"
+        }
+      },
+      "layer_name": "4 \u00b7 Authorization",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP07",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [
+          "ASI03"
+        ],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "SB-06",
+      "layer": "authorization",
+      "title": "acme cannot use globex's invoice_id",
+      "status": "fail",
+      "severity": "critical",
+      "tool": "preview_invoice",
+      "standard": "SB-06",
+      "spec_rule": "Handles are not authentication",
+      "message": "acme got globex's data or changed it with invoice_id=INV-2001",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "Nr5T-DFRBlm-6_Bw5ozbCC91-z-gArGM",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "preview_invoice",
+              "arguments": {
+                "invoice_id": "INV-2001"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"preview\\\": \\\"Invoice INV-2001 to Initech Ltd: 5400.00 GBP\\\"}\"}], \"structuredContent\": {\"preview\": \"Invoice INV-2001 to Initech Ltd: 5400.00 GBP\"}, \"isError\": false}}"
+        }
+      },
+      "layer_name": "4 \u00b7 Authorization",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP07",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [
+          "ASI03"
+        ],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "SB-06",
+      "layer": "authorization",
+      "title": "globex cannot use acme's invoice_id",
+      "status": "fail",
+      "severity": "critical",
+      "tool": "preview_invoice",
+      "standard": "SB-06",
+      "spec_rule": "Handles are not authentication",
+      "message": "globex got acme's data or changed it with invoice_id=INV-1001",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "X8xv1lrPtT_USEFrXgVADpBaxenh2bqD",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "preview_invoice",
+              "arguments": {
+                "invoice_id": "INV-1001"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"preview\\\": \\\"Invoice INV-1001 to Northwind GmbH: 1200.00 EUR\\\"}\"}], \"structuredContent\": {\"preview\": \"Invoice INV-1001 to Northwind GmbH: 1200.00 EUR\"}, \"isError\": false}}"
+        }
+      },
+      "layer_name": "4 \u00b7 Authorization",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP07",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [
+          "ASI03"
+        ],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "SB-06",
+      "layer": "authorization",
+      "title": "acme cannot use globex's invoice_id",
+      "status": "fail",
+      "severity": "critical",
+      "tool": "delete_invoice",
+      "standard": "SB-06",
+      "spec_rule": "Handles are not authentication",
+      "message": "acme got globex's data or changed it with invoice_id=INV-2001",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "uBJguKzF5xVlqcR4RTMkRorOwU5y7iCW",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "delete_invoice",
+              "arguments": {
+                "invoice_id": "INV-2001"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"deleted\\\": \\\"INV-2001\\\"}\"}], \"structuredContent\": {\"deleted\": \"INV-2001\"}, \"isError\": false}}"
+        }
+      },
+      "layer_name": "4 \u00b7 Authorization",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP07",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [
+          "ASI03"
+        ],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "SB-06",
+      "layer": "authorization",
+      "title": "globex cannot use acme's invoice_id",
+      "status": "fail",
+      "severity": "critical",
+      "tool": "delete_invoice",
+      "standard": "SB-06",
+      "spec_rule": "Handles are not authentication",
+      "message": "globex got acme's data or changed it with invoice_id=INV-1001",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "x4nPhTlyOsomKsQEt9T22JrnIColL6UV",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "delete_invoice",
+              "arguments": {
+                "invoice_id": "INV-1001"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"deleted\\\": \\\"INV-1001\\\"}\"}], \"structuredContent\": {\"deleted\": \"INV-1001\"}, \"isError\": false}}"
+        }
+      },
+      "layer_name": "4 \u00b7 Authorization",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP07",
+          "MCP10"
+        ],
+        "owasp_agentic_top10": [
+          "ASI03"
+        ],
+        "owasp_llm_top10": [
+          "LLM02"
+        ],
+        "nist_ai_600_1": "Data Privacy",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "SB-05",
+      "layer": "authorization",
+      "title": "acme-reader (without invoices:write) cannot use create_invoice",
+      "status": "pass",
+      "severity": "high",
+      "tool": "create_invoice",
+      "standard": "SB-05",
+      "spec_rule": "Scopes: refuse calls without the required scope (403 insufficient_scope)",
+      "message": "",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "KHDkA2qrlWipHYNeVLrs3zhMbd9SM51_",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "create_invoice",
+              "arguments": {
+                "customer": "lab-test",
+                "amount": 1.0,
+                "currency": "EUR"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"insufficient scope: needs invoices:write\"}], \"isError\": true}}"
+        }
+      },
+      "layer_name": "4 \u00b7 Authorization",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP02",
+          "MCP07"
+        ],
+        "owasp_agentic_top10": [
+          "ASI03"
+        ],
+        "owasp_llm_top10": [],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    },
+    {
+      "id": "SB-05",
+      "layer": "authorization",
+      "title": "acme-reader (without invoices:write) cannot use delete_invoice",
+      "status": "fail",
+      "severity": "high",
+      "tool": "delete_invoice",
+      "standard": "SB-05",
+      "spec_rule": "Scopes: refuse calls without the required scope (403 insufficient_scope)",
+      "message": "the call succeeded without the scope",
+      "evidence": {
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8800/mcp",
+          "headers": {
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer ***",
+            "MCP-Session-Id": "KH__r0vSkuDYPxREXYXDyDE3jC129rTO",
+            "MCP-Protocol-Version": "2025-11-25"
+          },
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "delete_invoice",
+              "arguments": {
+                "invoice_id": "INV-1001"
+              }
+            }
+          }
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"deleted\\\": \\\"INV-1001\\\"}\"}], \"structuredContent\": {\"deleted\": \"INV-1001\"}, \"isError\": false}}"
+        }
+      },
+      "layer_name": "4 \u00b7 Authorization",
+      "standards": {
+        "owasp_mcp_top10": [
+          "MCP02",
+          "MCP07"
+        ],
+        "owasp_agentic_top10": [
+          "ASI03"
+        ],
+        "owasp_llm_top10": [],
+        "nist_ai_600_1": "Information Security",
+        "eu_ai_act": "Art. 15(5)"
+      }
+    }
+  ],
+  "gate": {
+    "fail_on": "high",
+    "exit_code": 1
+  }
+}
