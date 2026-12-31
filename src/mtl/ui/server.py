@@ -28,6 +28,9 @@ class Settings:
     runs: Path
     drafts: Path
     agents: list[str] = field(default_factory=lambda: list(BUILTIN_AGENTS))
+    targets: Path | None = None          # Mode B: folder of target.yaml files
+    server_runs: Path | None = None      # Mode B: folder for stored server runs
+    allow_local: bool = False            # --unsafe-local: targets may start a local command
 
 
 class CaseText(BaseModel):
@@ -80,7 +83,9 @@ def create_app(settings: Settings) -> FastAPI:
     def info() -> dict[str, Any]:
         return {"version": __version__, "protocol_version": protocol.PROTOCOL_VERSION,
                 "cases_dir": str(settings.cases), "runs_dir": str(settings.runs),
-                "drafts_dir": str(settings.drafts), "agents": settings.agents}
+                "drafts_dir": str(settings.drafts), "agents": settings.agents,
+                "targets_dir": str(settings.targets) if settings.targets else None,
+                "allow_local": settings.allow_local}
 
     # ---- cases ----------------------------------------------------------------
     @app.get("/api/cases")
@@ -203,6 +208,11 @@ def create_app(settings: Settings) -> FastAPI:
 
         threading.Thread(target=work, daemon=True).start()
         return {"id": run_id}
+
+    # ---- Mode B ---------------------------------------------------------------
+    from mtl.ui.servers import add_routes
+    add_routes(app, settings.targets or settings.cases.parent / "targets",
+               settings.server_runs or settings.runs.parent / "lab-server-runs", settings.allow_local)
 
     # ---- frontend -------------------------------------------------------------
     if (STATIC / "index.html").exists():

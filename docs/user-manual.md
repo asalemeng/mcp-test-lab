@@ -312,10 +312,10 @@ Install the extra once, then start the workbench:
 
 ```
 pip install -e ".[ui]"
-lab ui --cases examples/cases --drafts examples/drafts
+lab ui --cases examples/cases --drafts examples/drafts --targets examples/servers/invoicehub --unsafe-local
 ```
 
-Your browser opens `http://127.0.0.1:8765`. The workbench has four screens:
+Your browser opens `http://127.0.0.1:8765`. The **Agents / Servers** switch at the top chooses between Mode A and Mode B. For agents, the workbench has four screens:
 
 | Screen | What you do there |
 |---|---|
@@ -325,6 +325,17 @@ Your browser opens `http://127.0.0.1:8765`. The workbench has four screens:
 | **Drafts** | Review drafts as in 2.14. **Approve** stays disabled until the draft is valid. |
 
 **New run** (top right) runs any selection of cases against an agent, with an optional number of trials.
+
+For servers (Mode B), it has four more:
+
+| Screen | What you do there |
+|---|---|
+| **Server runs** | Every stored server run with target, server version, gate result, checks and findings. Tick two runs and press **Compare**. |
+| **New server run** | Pick a `target.yaml` from the targets folder (`--targets`, default `targets/`). The page shows how the server is started, the identities and tenants (never their tokens), and the file with every token replaced by `***`. Choose the layers, the gate (fail on high or worse, by default), the number of fuzz inputs and the seed. |
+| **Server run detail** | The gate verdict, the findings by severity, and a table per layer; click a layer to see only its checks. Each finding opens to show the rule it breaks, the OWASP MCP, Agentic and LLM Top 10, NIST AI 600-1 and EU AI Act entries it relates to, and the evidence: the request and the response, with tokens hidden. **Show passed and skipped** lists every check. |
+| **Compare** | What changed from the older run to the newer one: **Fixed**, **New** and **Still open** findings, matched by check, tool and title. Use it after a fix to prove the finding is gone and nothing new appeared. |
+
+A target that starts a local command (`start.command`) runs with your rights, so the workbench runs it only when started with `--unsafe-local`, as on the command line (ADR-0010). Targets that use `start.container` or a URL need nothing extra. Server runs are stored in `lab-server-runs/` (change with `--server-runs`) in the same format as `lab server run`. One server run runs at a time.
 
 The workbench only offers agents you allow when you start it: `lab ui --agent careful --agent my_package.my_module:MyAgent`. Runs are stored in `lab-runs/` (change with `--runs`), in the same format as `lab agent run`.
 
@@ -341,7 +352,7 @@ The workbench only offers agents you allow when you start it: `lab ui --agent ca
 | `lab grade <case> <record>` | Grade a recording made by `lab serve` |
 | `lab validate <path>` | Check case files and fixtures without running |
 | `lab schema` | Print the JSON Schema for case files |
-| `lab ui [--cases DIR] [--drafts DIR] [--runs DIR] [--agent SPEC]... [--port N]` | Start the local web workbench (needs the `ui` extra) |
+| `lab ui [--cases DIR] [--drafts DIR] [--runs DIR] [--agent SPEC]... [--targets DIR] [--server-runs DIR] [--unsafe-local] [--port N]` | Start the local web workbench (needs the `ui` extra) |
 | `lab server run --target <file> [--fail-on LEVEL] [--unsafe-local] [--skip LAYERS] [--fuzz-cases N] [--seed N] [--out DIR]` | Mode B: test an MCP server (conformance, transport, contract, fuzz, authorization, annotation truth) |
 | `lab replay <run-id>` | Replay a stored run step by step *(v0.2)* |
 | `lab tools generate --from <url>` | Generate fake tools from a real server's `tools/list` *(v0.2)* |

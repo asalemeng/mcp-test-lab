@@ -161,6 +161,10 @@ Mode B, the black-box adapter, German and Arabic packs and the description evalu
 | TC-UI-06 | Only agents allowed at start can be run from the page | Security | `tests/test_ui_api.py` |
 | TC-UI-07 | A run started in the page writes the same `run.json` as the CLI | Contract | `tests/test_ui_api.py` |
 | TC-UI-08 | The timeline marks injected faults and failing calls | Component test | `ui/src/Timeline.test.tsx` |
+| TC-UI-10 | Target summaries and the target YAML never contain a token, in any YAML style | Security | `tests/test_ui_servers.py` |
+| TC-UI-11 | A target with a local start command runs from the browser only with `--unsafe-local` | Security | `tests/test_ui_servers.py` |
+| TC-UI-12 | A server run started in the page gives the same results as `lab server run`; comparing the vulnerable and fixed runs shows every finding as fixed, worst first | Contract | `tests/test_ui_servers.py` |
+| TC-UI-13 | The server report sorts findings by severity, filters by layer, and opens evidence with standards | Component test | `ui/src/ServerReport.test.tsx` |
 | TC-UI-09 | Every screen works in a real browser: start a run, read a trace, edit a case, approve a draft; no console errors; phone width readable | End-to-end | browser test before each release |
 
 ## 3.4 Schedule and responsibilities

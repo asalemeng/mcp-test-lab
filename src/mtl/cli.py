@@ -124,7 +124,8 @@ def _ui(a: argparse.Namespace) -> int:
         print('error: the workbench needs extra packages: pip install "mcp-test-lab[ui]"', file=sys.stderr)
         return report.EXIT_CONFIG
     agents = a.agent or ["careful", "hasty"]
-    serve(Settings(Path(a.cases), Path(a.runs), Path(a.drafts), agents), a.host, a.port, not a.no_browser)
+    serve(Settings(Path(a.cases), Path(a.runs), Path(a.drafts), agents, Path(a.targets), Path(a.server_runs),
+                   a.unsafe_local), a.host, a.port, not a.no_browser)
     return report.EXIT_PASS
 
 
@@ -185,6 +186,10 @@ def main(argv: list[str] | None = None) -> int:
     u.add_argument("--runs", default="lab-runs", help="folder for stored runs")
     u.add_argument("--drafts", default="drafts", help="folder of drafts waiting for review")
     u.add_argument("--agent", action="append", help="agent the UI may run (repeat); default: careful, hasty")
+    u.add_argument("--targets", default="targets", help="Mode B: folder of target.yaml files")
+    u.add_argument("--server-runs", default="lab-server-runs", help="Mode B: folder for stored server runs")
+    u.add_argument("--unsafe-local", action="store_true",
+                   help="Mode B: let targets start a local command from the browser (ADR-0010)")
     u.add_argument("--host", default="127.0.0.1")
     u.add_argument("--port", type=int, default=8765)
     u.add_argument("--no-browser", action="store_true")

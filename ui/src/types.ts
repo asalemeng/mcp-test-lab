@@ -5,6 +5,8 @@ export interface Info {
   runs_dir: string;
   drafts_dir: string;
   agents: string[];
+  targets_dir?: string | null;
+  allow_local?: boolean;
 }
 
 export interface CaseSummary {
@@ -111,4 +113,97 @@ export interface Run {
   created_at: string;
   summary: Record<"pass" | "fail" | "xfail" | "xpass", number>;
   cases: CaseResult[];
+}
+
+// ---- Mode B ---------------------------------------------------------------
+export type Severity = "info" | "low" | "medium" | "high" | "critical";
+
+export interface TargetSummary {
+  file: string;
+  valid: boolean;
+  error: string | null;
+  name?: string;
+  url?: string;
+  start?: { kind: "container"; image: string } | { kind: "command"; command: string } | null;
+  identities?: { name: string; tenant: string; scopes: string[]; token_from: string }[];
+  tenants?: string[];
+  allow_writes?: boolean;
+  allow_destructive?: boolean;
+  conformance?: boolean;
+  fuzz_cases?: number;
+}
+
+export interface TargetDetail extends TargetSummary {
+  yaml: string;
+  runnable: boolean;
+}
+
+export interface ServerCheck {
+  id: string;
+  layer: string;
+  layer_name: string;
+  title: string;
+  status: "pass" | "fail" | "skip";
+  severity: Severity;
+  tool: string | null;
+  standard: string | null;
+  spec_rule: string | null;
+  message: string;
+  evidence: Record<string, unknown> | null;
+  standards: Record<string, unknown>;
+}
+
+export interface ServerRunSummary {
+  checks: number;
+  passed: number;
+  findings: number;
+  skipped: number;
+  by_severity: Record<Severity, number>;
+}
+
+export interface ServerRun {
+  target: string;
+  url: string;
+  created_at: string;
+  server_info: { name?: string; version?: string };
+  protocol_version: string | null;
+  error: string | null;
+  tools: { name: string; annotations: Record<string, unknown> }[];
+  summary: ServerRunSummary;
+  checks: ServerCheck[];
+  gate: { fail_on: Severity; exit_code: number };
+}
+
+export interface ServerRunStatus {
+  state: "queued" | "running" | "done" | "error";
+  target?: string;
+  file?: string;
+  layer?: string;
+  exit_code?: number;
+  error?: string;
+}
+
+export interface ServerRunListItem extends ServerRunStatus {
+  id: string;
+  created_at?: string;
+  summary?: ServerRunSummary;
+  gate?: { fail_on: Severity; exit_code: number };
+  server_info?: { name?: string; version?: string };
+}
+
+export interface Comparison {
+  same_target: boolean;
+  fixed: ServerCheck[];
+  new: ServerCheck[];
+  still: ServerCheck[];
+  meta: [CompareSide, CompareSide];
+}
+
+export interface CompareSide {
+  id: string;
+  target: string;
+  created_at: string;
+  server_info: { name?: string; version?: string };
+  summary: ServerRunSummary;
+  exit_code?: number;
 }

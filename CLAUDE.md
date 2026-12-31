@@ -75,7 +75,7 @@ For each trial, `run_trial` builds a fresh `World` (seeded data, IDs and fake cl
 
 ### Workbench
 
-`ui/server.py` (FastAPI) calls the same loader, runner, grader and reporter as the CLI. Keep it that way: run and grading logic belongs in the core, not here. `ui/store.py` keeps cases, drafts and runs as files and confines paths to their folders.
+`ui/server.py` (FastAPI) calls the same loader, runner, grader and reporter as the CLI. Keep it that way: run and grading logic belongs in the core, not here. `ui/store.py` keeps cases, drafts and runs as files and confines paths to their folders. `ui/servers.py` adds the Mode B routes (targets, server runs, compare); it never returns a token, and runs a target's local `start.command` only when the workbench was started with `--unsafe-local`.
 
 ## Rules that are easy to break
 

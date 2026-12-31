@@ -67,12 +67,16 @@ expect:
 
 ```bash
 pip install -e ".[ui]"
-lab ui --cases examples/cases --drafts examples/drafts
+lab ui --cases examples/cases --drafts examples/drafts --targets examples/servers/invoicehub --unsafe-local
 ```
 
 A local web UI to read runs call by call, see what changed in the world, edit cases with live validation and approve AI-drafted cases. It runs on your machine only (ADR-0023).
 
 ![The workbench showing case EC-003: the hasty agent's calls, the injected fault and the failures](docs/images/workbench.png)
+
+The **Servers** side runs Mode B from the browser: pick a target, read the findings by layer with their evidence (tokens hidden) and the standards they relate to, and compare two runs to see what a fix changed.
+
+![The workbench showing the vulnerable InvoiceHub: 34 findings across the five layers](docs/images/workbench-servers.png)
 
 ## Test your own agent
 
@@ -140,13 +144,13 @@ agent under test ──MCP──▶ proxy & recorder ──▶ fault injector �
 ## Roadmap
 
 * **v0.1** ✅ MCP proxy (2025-11-25), e-commerce fakes, seeded faults, commit-boundary grading, YAML cases, JSON/JUnit reports, CI gate, stdio serve and grade
-* **v0.2** Web workbench ✅, Streamable HTTP ✅, black-box agent adapter ✅, Mode B conformance suite, transport, contract, fuzzing, authorization and annotation truth ✅ (unreleased); Mode B workbench screens, MCP 2026-07-28, attack packs, import and edge-case generation, HTML report
+* **v0.2** Web workbench ✅, Streamable HTTP ✅, black-box agent adapter ✅, Mode B conformance suite, transport, contract, fuzzing, authorization and annotation truth ✅, Mode B workbench screens ✅ (unreleased); MCP 2026-07-28, attack packs, import and edge-case generation, HTML report
 * **v0.3** Tool-description evaluator, exploration, starter suites from scratch, German and Arabic packs
 
 ## Development
 
 ```bash
-pytest -q                 # 149 tests, including the official MCP SDK, the official conformance suite, Docker and the workbench API
+pytest -q                 # 158 tests, including the official MCP SDK, the official conformance suite, Docker and the workbench API
 cd ui && npm ci && npm test && npm run build   # frontend (only needed to change the UI)
 lab validate examples/cases
 lab schema > case.schema.json
