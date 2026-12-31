@@ -52,7 +52,7 @@ def test_info_and_case_list(env):
     c, _ = env
     assert c.get("/api/info").json()["agents"] == ["careful", "hasty"]
     cases = c.get("/api/cases").json()
-    assert len(cases) == 9 and all(x["valid"] for x in cases)
+    assert len(cases) == 10 and all(x["valid"] for x in cases)
     one = c.get("/api/cases/EC-003").json()
     assert "timeout_after_commit" in one["yaml"] and "A1001" in one["world"]["orders"]
 

@@ -26,3 +26,12 @@ test("says so when no tools were called", () => {
   render(<Timeline trial={{ ...trial, calls: [], failures: [] }} />);
   expect(screen.getByText(/made no tool calls/)).toBeTruthy();
 });
+
+test("says when a timed-out write went through later", () => {
+  const late: Trial = { ...trial, failures: [], calls: [
+    { ...trial.calls[1], fault: "timeout_commit_later", landed_before: 4 },
+  ] };
+  render(<Timeline trial={late} />);
+  expect(screen.getByText(/went through later, without telling the agent/)).toBeTruthy();
+  expect(screen.getByText("It went through just before call #4.")).toBeTruthy();
+});

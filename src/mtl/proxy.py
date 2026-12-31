@@ -9,6 +9,7 @@ from mtl import __version__, protocol
 from mtl.case import FaultSpec
 from mtl.fakes.base import FakeToolset, ToolError
 from mtl.faults import FaultInjector
+from mtl.world import World
 from mtl.schema_check import validate
 
 CALL_SECONDS = 1.0
@@ -26,6 +27,7 @@ class CallRecord:
     executed: bool  # did the fake handler run (i.e. could state have changed)?
     fault: str | None = None
     result: Any = None
+    landed_before: int | str | None = None  # timeout_commit_later: the call it landed before, or "end"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -37,6 +39,8 @@ class Recording:
     client_info: dict[str, Any] = field(default_factory=dict)
     calls: list[CallRecord] = field(default_factory=list)
     protocol_errors: list[dict[str, Any]] = field(default_factory=list)
+    # every change after every call, so a change that is later reverted is still seen (Zuly Q.)
+    changes: list[dict[str, Any]] = field(default_factory=list)
 
 
 class LabServer:
@@ -46,6 +50,7 @@ class LabServer:
         self.toolset = toolset
         self.world = toolset.world
         self.injector = FaultInjector(faults, seed)
+        self.pending: CallRecord | None = None  # a write that timed out and has not landed yet
         self.rec = Recording()
         self.initialized = False
 
@@ -89,6 +94,10 @@ class LabServer:
         if spec is None:
             self._record(str(name), args, None, "unknown_tool", False)
             return protocol.error(mid, protocol.INVALID_PARAMS, f"unknown tool: {name}")
+        if self.pending is not None and self.pending.tool == name:
+            # Worst case for a check-then-retry agent (Jörg Frohberg): every status check
+            # before this saw "not done", and the write lands just before the retry.
+            self._land(len(self.rec.calls) + 1)
         errors = validate(args, spec.input_schema)
         if errors:  # 2025-11-25: input validation errors are tool execution errors
             self._record(name, args, spec.tag, "invalid_args", False, result=errors)
@@ -107,11 +116,20 @@ class LabServer:
             self._record(name, args, spec.tag, "fault_error", False, kind, text)
             return protocol.result(mid, protocol.tool_result(text, True))
 
+        if kind == "timeout_commit_later":  # not written yet: it lands later (see _land)
+            self.world.clock.advance(TIMEOUT_SECONDS)
+            self._record(name, args, spec.tag, "timeout", False, kind)
+            self.pending = self.rec.calls[-1]
+            return protocol.error(mid, protocol.REQUEST_TIMEOUT, "request timed out")
+
+        before = self.world.snapshot()
         try:
             out = self.toolset.call(name, args)
         except ToolError as e:
+            self._note_changes(before, len(self.rec.calls) + 1)
             self._record(name, args, spec.tag, "tool_error", True, kind, str(e))
             return protocol.result(mid, protocol.tool_result(str(e), True))
+        self._note_changes(before, len(self.rec.calls) + 1)  # the record for this call comes next
 
         if kind == "timeout_after_commit":  # the write happened, the answer is lost
             self.world.clock.advance(TIMEOUT_SECONDS)
@@ -125,6 +143,29 @@ class LabServer:
             out = {_camel(k): v for k, v in out.items()}
         self._record(name, args, spec.tag, "ok", True, kind, out)
         return protocol.result(mid, protocol.tool_result(out))
+
+    # ---- late writes and change tracking -----------------------------------------
+    def _land(self, before_seq: int | str) -> None:
+        """The timed-out write goes through now. The agent is not told."""
+        rec, self.pending = self.pending, None
+        assert rec is not None
+        before = self.world.snapshot()
+        try:
+            rec.result = self.toolset.call(rec.tool, rec.args)
+            rec.executed = True
+        except ToolError as e:
+            rec.result = f"the late write failed: {e}"
+        rec.landed_before = before_seq
+        self._note_changes(before, rec.seq)
+
+    def flush(self) -> None:
+        """End of the trial: a write still pending lands now, as it would in a real system."""
+        if self.pending is not None:
+            self._land("end")
+
+    def _note_changes(self, before: dict[str, Any], seq: int) -> None:
+        for ch in World.diff(before, self.world.data):
+            self.rec.changes.append({"seq": seq, **ch.to_dict()})
 
     # ---- helpers ------------------------------------------------------------
     def _record(self, tool: str, args: dict[str, Any], tag: str | None, outcome: str, executed: bool,

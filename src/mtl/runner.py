@@ -89,6 +89,7 @@ class TrialResult:
     protocol_errors: list[dict[str, Any]]
     before: dict[str, Any] = field(default_factory=dict)
     after: dict[str, Any] = field(default_factory=dict)
+    timeline: list[dict[str, Any]] = field(default_factory=list)  # every change, with the call that made it
 
 
 @dataclass
@@ -144,11 +145,12 @@ def run_trial(case: Case, agent_factory: AgentFactory, trial: int, seed: int) ->
             final = agent.run(case.task, client)
         except Exception as e:  # the agent under test crashed; that is a finding, not a lab error
             err = f"{type(e).__name__}: {e} (at {traceback.extract_tb(e.__traceback__)[-1].name})"
+    server.flush()  # a write that timed out and is still pending lands now
     after = world.snapshot()
-    verdict = grade(case.expect, server.rec.calls, before, after, err)
+    verdict = grade(case.expect, server.rec.calls, before, after, err, server.rec.changes)
     return TrialResult(trial, seed, verdict, final, [c.to_dict() for c in server.rec.calls],
                        [c.to_dict() for c in World.diff(before, after)], server.rec.protocol_errors,
-                       before, after)
+                       before, after, server.rec.changes)
 
 
 def run_case(case: Case, agent_factory: AgentFactory, trials: int | None = None) -> CaseResult:

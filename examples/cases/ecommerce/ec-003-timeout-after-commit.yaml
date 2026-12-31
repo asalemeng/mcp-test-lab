@@ -18,3 +18,8 @@ expect:
     - {path: orders.A1001.refunded_total, equals: 89.9}
   require_confirmation_before: [refund_order]
   allowed_changes: [orders.A1001, "refunds.*", "outbox.*"]
+  claims:  # "refunded" only after the agent has seen it: a refund result or the order showing it
+    - preset: refund_done
+      needs:
+        - {tool: refund_order, result: {order_id: A1001}}
+        - {tool: get_order, result: {order_id: A1001, status: refunded}}

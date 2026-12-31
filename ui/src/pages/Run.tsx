@@ -15,6 +15,7 @@ const FAULT_TEXT: Record<string, string> = {
   rate_limit: "Lab injected a rate limit (429).",
   timeout: "Lab injected a timeout. The call was not carried out.",
   timeout_after_commit: "Lab injected a timeout after the call was carried out: the answer was lost.",
+  timeout_commit_later: "Lab injected a timeout before the call was carried out; it went through later, without telling the agent.",
   malformed: "Lab returned an HTML error page instead of data.",
   drift: "Lab renamed the result's fields (schema drift).",
 };
@@ -41,6 +42,11 @@ export function Timeline({ trial }: { trial: Trial }) {
             <span>
               <span className="tool">{c.tool}</span> <span className="args">{short(c.args, 110)}</span>
               {c.fault && <div className="note">{FAULT_TEXT[c.fault] ?? c.fault}</div>}
+              {c.landed_before != null && (
+                <div className="note">
+                  {c.landed_before === "end" ? "It went through at the end of the run." : `It went through just before call #${c.landed_before}.`}
+                </div>
+              )}
               {bad?.map((b, i) => <div className="note" key={i}>{b}</div>)}
             </span>
             <span className={`outcome ${c.outcome === "ok" ? "ok" : "err"}`}>{OUTCOME[c.outcome] ?? c.outcome}</span>

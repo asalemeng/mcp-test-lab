@@ -82,7 +82,7 @@ def _grade(a: argparse.Namespace) -> int:
               file=sys.stderr)
         return report.EXIT_INFRA
     calls = [CallRecord(**c) for c in rec["calls"]]
-    v = grade(case.expect, calls, rec["before"], rec["after"])
+    v = grade(case.expect, calls, rec["before"], rec["after"], changes=rec.get("timeline"))
     print(f"{'PASS' if v.passed else 'FAIL'}  {case.id}  {case.title}")
     for f in v.failures:
         print(f"  [{f.oracle}] {f.message}")

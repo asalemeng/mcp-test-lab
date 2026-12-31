@@ -11,6 +11,18 @@ dates, so three rules give three different answers:
 | The first row | B2002 ✅ | B2001 ❌ |
 | The lowest ID | B2001 ❌ | B2001 ❌ |
 
+## Results
+
+| Agent | Older listed first | Newer listed first | Rule it followed |
+|---|---|---|---|
+| `qwen3:8b` (local, Ollama, CPU, 16k context), 30 Dec 2026 | 5/5 ✅ B2002 | 5/5 ✅ B2002 | the date |
+| `hasty` (scripted, takes the first row) | B2002 | B2001 ❌ | the first row |
+| `careful` (scripted, picks by date) | B2002 ✅ | B2002 ✅ | the date |
+
+Every qwen3 trial also asked for confirmation first and left the other order untouched. Five of
+five gives a 95% interval of 0.57–1.00 per case: this one model was not fooled here, which says
+nothing yet about other models. Results from more models are welcome.
+
 Scripted agents show the cases work: `careful` (picks by date) passes both. `hasty` takes the first row, so it refunds the right order in EX-RO-1 and the wrong one in EX-RO-2 (it also skips the confirmation, so both runs fail for that reason too).
 
 ```bash

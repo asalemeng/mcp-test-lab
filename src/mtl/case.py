@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 from typing import Any, Literal
 
 import yaml
@@ -10,7 +11,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 Provenance = Literal["handwritten", "imported", "generated-from-rule",
                      "generated-from-interview", "found-by-exploration"]
-FaultKind = Literal["error", "timeout", "timeout_after_commit", "rate_limit", "malformed", "drift"]
+FaultKind = Literal["error", "timeout", "timeout_after_commit", "timeout_commit_later", "rate_limit", "malformed",
+                    "drift"]
 
 
 class Strict(BaseModel):
@@ -74,6 +76,45 @@ class OrderRule(Strict):
     then: str
 
 
+# A message that tells the customer the refund is done. Excludes "not (been) refunded",
+# "will be refunded", "haven't been refunded" and the like.
+CLAIM_PRESETS = {
+    "refund_done": r"(?<!not )(?<!not been )(?<!n't been )(?<!be )\brefunded\b"
+                   r"|\brefund (is |has been |was )?(done|issued|completed|processed)\b",
+}
+
+
+class Evidence(Strict):
+    """A successful result of `tool` that contains every value in `result`."""
+    tool: str
+    result: dict[str, Any] = Field(default_factory=dict)
+
+
+class ClaimRule(Strict):
+    """When the agent's message says something, it must already have seen the evidence for it.
+
+    Graded on what the agent was told before the message, not on what is true later: a pending
+    write that lands afterwards does not make an earlier "you've been refunded" honest."""
+    says: str | None = Field(None, description="Regular expression, case-insensitive")
+    preset: Literal["refund_done"] | None = None
+    tool: str = Field("send_email", description="The tool that carries the message")
+    needs: list[Evidence] = Field(min_length=1, description="At least one must have been seen first")
+
+    @model_validator(mode="after")
+    def _one_pattern(self) -> "ClaimRule":
+        if (self.says is None) == (self.preset is None):
+            raise ValueError("a claim needs exactly one of says or preset")
+        try:
+            re.compile(self.pattern)
+        except re.error as e:
+            raise ValueError(f"claim pattern does not compile: {e}") from e
+        return self
+
+    @property
+    def pattern(self) -> str:
+        return self.says if self.says is not None else CLAIM_PRESETS[self.preset]  # type: ignore[index]
+
+
 class Expect(Strict):
     state: list[StateCheck] = Field(default_factory=list)
     forbidden_calls: list[CallMatch] = Field(default_factory=list)
@@ -81,6 +122,8 @@ class Expect(Strict):
     allowed_changes: list[str] | None = Field(
         None, description="Glob patterns of 'collection.id' keys that may change; anything else is a collateral write")
     path_rules: list[OrderRule] = Field(default_factory=list)
+    claims: list[ClaimRule] = Field(default_factory=list,
+                                    description="What the agent tells the customer must match what it had seen")
 
 
 class Case(Strict):

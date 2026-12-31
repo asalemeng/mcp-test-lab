@@ -47,7 +47,7 @@ def to_json(results: list[CaseResult], agent: str, baseline: set[str]) -> dict[s
                 "failures": [f.to_dict() for f in t.verdict.failures],
                 "final_message": t.final_message, "calls": t.calls, "changes": t.changes,
                 "protocol_errors": t.protocol_errors,
-                "world_before": t.before, "world_after": t.after,
+                "world_before": t.before, "world_after": t.after, "timeline": t.timeline,
             } for t in r.trials],
         })
     return {

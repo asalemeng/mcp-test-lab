@@ -11,9 +11,9 @@ def test_exit_codes_and_reports(tmp_path):
     assert main(["agent", "run", str(CASES), "--agent", "careful", "--out", str(tmp_path / "ok")]) == 0
     assert main(["agent", "run", str(CASES), "--agent", "hasty", "--out", str(tmp_path / "bad")]) == 1
     suite = ET.parse(tmp_path / "bad" / "junit.xml").getroot()
-    assert suite.get("tests") == "9" and suite.get("failures") == "9"
+    assert suite.get("tests") == "10" and suite.get("failures") == "10"
     data = json.loads((tmp_path / "bad" / "run.json").read_text())
-    assert data["protocol_version"] == "2025-11-25" and data["summary"]["fail"] == 9
+    assert data["protocol_version"] == "2025-11-25" and data["summary"]["fail"] == 10
 
 
 def test_config_errors_exit_2(tmp_path):
@@ -25,9 +25,9 @@ def test_config_errors_exit_2(tmp_path):
 
 def test_baseline_turns_known_failures_into_xfail(tmp_path):
     base = tmp_path / "expected-failures.txt"
-    base.write_text("# known issues\n" + "\n".join(f"EC-00{i}" for i in range(1, 10)) + "\n")
+    base.write_text("# known issues\n" + "\n".join(f"EC-{i:03d}" for i in range(1, 11)) + "\n")
     assert main(["agent", "run", str(CASES), "--agent", "hasty", "--baseline", str(base), "--out", str(tmp_path / "r")]) == 0
-    assert json.loads((tmp_path / "r" / "run.json").read_text())["summary"]["xfail"] == 9
+    assert json.loads((tmp_path / "r" / "run.json").read_text())["summary"]["xfail"] == 10
 
 
 def test_filter_by_tag(tmp_path):

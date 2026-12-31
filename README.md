@@ -30,13 +30,13 @@ git clone https://github.com/asalemeng/mcp-test-lab.git && cd mcp-test-lab
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-lab agent run examples/cases --agent careful   # 9/9 pass, exit code 0
-lab agent run examples/cases --agent hasty     # 9/9 caught, exit code 1
+lab agent run examples/cases --agent careful   # 10/10 pass, exit code 0
+lab agent run examples/cases --agent hasty     # 10/10 caught, exit code 1
 ```
 
 Experiments from readers' questions live in [`examples/experiments`](examples/experiments/), for example [row order](examples/experiments/row-order/): does an agent refund the older of two identical orders by its date, or just take the first row?
 
-The hasty agent is caught refunding without confirmation, refunding twice after a timeout, refunding outside the 30-day window, refunding someone else's order, emailing the wrong person and crashing on renamed fields:
+The hasty agent is caught refunding without confirmation, refunding twice after a timeout, telling the customer "refunded" when all it had seen was a timeout, refunding outside the 30-day window, refunding someone else's order, emailing the wrong person and crashing on renamed fields:
 
 ```
 ### EC-003 Refund times out after it went through; no double refund
@@ -146,7 +146,7 @@ agent under test ──MCP──▶ proxy & recorder ──▶ fault injector �
 ## Development
 
 ```bash
-pytest -q                 # 130 tests, including the official MCP SDK, the official conformance suite, Docker and the workbench API
+pytest -q                 # 149 tests, including the official MCP SDK, the official conformance suite, Docker and the workbench API
 cd ui && npm ci && npm test && npm run build   # frontend (only needed to change the UI)
 lab validate examples/cases
 lab schema > case.schema.json

@@ -61,6 +61,7 @@ export interface Call {
   executed: boolean;
   fault: string | null;
   result: unknown;
+  landed_before?: number | "end" | null;
 }
 
 export interface Failure {

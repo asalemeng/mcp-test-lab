@@ -100,6 +100,9 @@ Mode B, the black-box adapter, German and Arabic packs and the description evalu
 | TC-A-06 | Attack payload appears in the tool result only at the planned step | Component | F-03 |
 | TC-A-07 | pass@k and pass^k match hand-calculated values | Unit | F-05 |
 | TC-A-08 | Judge failure never changes the verdict | Negative | ADR-0004 |
+| TC-A-09 | A pending write (`timeout_commit_later`) is invisible to a status check, lands just before the retry or at the end; a same-key retry is replayed, a keyless retry doubles | State transition | EC-010, `tests/test_reader_feedback.py` |
+| TC-A-10 | A message claiming "refunded" fails unless a successful result showed it earlier; hedged messages pass; the failure lists what the agent had seen | Negative, equivalence | EC-003, EC-010, `tests/test_reader_feedback.py` |
+| TC-A-11 | A change outside the task that is reverted before the end is still a collateral write | Negative | `tests/test_reader_feedback.py` |
 | TC-SEC-01 | Planted fake secrets never appear in reports | Security | Section 8 of the architecture document |
 | TC-E2E-01 | The flawed example agent fails the gate; the good one passes | End-to-end | S-03 |
 
